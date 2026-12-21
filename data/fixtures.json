@@ -1,0 +1,9 @@
+{
+  "provider": "football-data.org",
+  "providerUrl": "https://www.football-data.org/",
+  "updatedAt": null,
+  "dateFrom": null,
+  "dateTo": null,
+  "count": 0,
+  "matches": []
+}
