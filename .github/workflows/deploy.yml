@@ -1,12 +1,14 @@
 name: Deploy TOTO ANALYTICS to GitHub Pages
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
   pages: write
   id-token: write
 concurrency:
-  group: toto-pages-manual
+  group: toto-pages-pipeline
   cancel-in-progress: false
 jobs:
   deploy:
