@@ -1,5 +1,9 @@
 name: Refresh football fixtures
 on:
+  push:
+    paths:
+      - '.github/workflows/refresh-data.yml'
+      - 'scripts/fetch_matches.py'
   workflow_dispatch:
   schedule:
     - cron: "17 */6 * * *"
