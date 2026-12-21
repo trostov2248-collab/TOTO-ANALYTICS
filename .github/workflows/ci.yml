@@ -11,7 +11,7 @@ on:
       - 'tests/**'
       - 'data/fixtures.json'
       - 'package.json'
-      - '.github/workflows/ci.yml'
+      - '.github/workflows/**'
 permissions:
   contents: read
 concurrency:
