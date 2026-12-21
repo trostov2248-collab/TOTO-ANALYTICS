@@ -15,7 +15,7 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: toto-refresh-and-pages
+  group: toto-pages-pipeline
   cancel-in-progress: false
 jobs:
   refresh-and-deploy:
