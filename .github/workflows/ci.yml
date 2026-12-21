@@ -7,6 +7,9 @@ on:
     paths:
       - 'index.html'
       - 'scripts/**'
+      - 'analytics/**'
+      - 'database/**'
+      - 'requirements-db.txt'
       - 'schemas/**'
       - 'tests/**'
       - 'data/fixtures.json'

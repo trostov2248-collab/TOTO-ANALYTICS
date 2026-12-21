@@ -1,0 +1,1 @@
+"""Auditable football analytics primitives."""
