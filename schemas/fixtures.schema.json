@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://toto-analytics.example/schemas/fixtures.schema.json",
+  "title": "TOTO ANALYTICS fixtures snapshot",
+  "type": "object",
+  "required": ["schemaVersion", "provider", "providerUrl", "updatedAt", "dateFrom", "dateTo", "count", "matches"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "provider": { "const": "football-data.org" },
+    "providerUrl": { "type": "string", "format": "uri" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "dateFrom": { "type": "string", "format": "date" },
+    "dateTo": { "type": "string", "format": "date" },
+    "count": { "type": "integer", "minimum": 0 },
+    "matches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "utcDate", "status", "competition", "homeTeam", "awayTeam", "score"],
+        "properties": {
+          "id": { "type": ["integer", "string"] },
+          "utcDate": { "type": "string", "format": "date-time" },
+          "status": { "type": "string", "minLength": 1 },
+          "matchday": { "type": ["integer", "null"] },
+          "competition": {
+            "type": "object",
+            "required": ["name", "code"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "code": { "type": "string", "minLength": 1 },
+              "area": { "type": ["string", "null"] }
+            }
+          },
+          "homeTeam": { "$ref": "#/$defs/team" },
+          "awayTeam": { "$ref": "#/$defs/team" },
+          "score": {
+            "type": "object",
+            "properties": {
+              "winner": { "type": ["string", "null"] },
+              "fullTime": { "$ref": "#/$defs/scoreLine" },
+              "halfTime": { "$ref": "#/$defs/scoreLine" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "team": {
+      "type": "object",
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "type": ["integer", "string"] },
+        "name": { "type": "string", "minLength": 1 },
+        "crest": { "type": ["string", "null"] }
+      }
+    },
+    "scoreLine": {
+      "type": "object",
+      "properties": {
+        "home": { "type": ["integer", "null"], "minimum": 0 },
+        "away": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    }
+  }
+}
