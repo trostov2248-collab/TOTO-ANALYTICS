@@ -2,6 +2,7 @@
 """Validate TOTO ANALYTICS fixture snapshots without contacting the provider."""
 import json
 import sys
+import jsonschema
 from datetime import datetime
 from pathlib import Path
 
@@ -34,9 +35,18 @@ def validate_fixtures(data):
     for field in ("provider", "updatedAt", "dateFrom", "dateTo", "count", "matches"):
         if field not in data:
             raise ValueError(f"{field}: required field is missing")
+    if data.get("schemaVersion") != 1:
+        raise ValueError("schemaVersion: expected version 1")
     if data["provider"] != "football-data.org":
         raise ValueError("provider: unsupported provider")
     parse_timestamp(data["updatedAt"], "updatedAt")
+    try:
+        schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+        jsonschema.validate(data, schema, format_checker=jsonschema.FormatChecker())
+    except jsonschema.ValidationError as exc:
+        raise ValueError(f"JSON Schema: {exc.message}") from exc
+    except OSError as exc:
+        raise ValueError(f"JSON Schema file unavailable: {exc}") from exc
     if not isinstance(data["matches"], list):
         raise ValueError("matches: expected an array")
     if not isinstance(data["count"], int) or data["count"] != len(data["matches"]):
