@@ -40,13 +40,6 @@ def validate_fixtures(data):
     if data["provider"] != "football-data.org":
         raise ValueError("provider: unsupported provider")
     parse_timestamp(data["updatedAt"], "updatedAt")
-    try:
-        schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
-        jsonschema.validate(data, schema, format_checker=jsonschema.FormatChecker())
-    except jsonschema.ValidationError as exc:
-        raise ValueError(f"JSON Schema: {exc.message}") from exc
-    except OSError as exc:
-        raise ValueError(f"JSON Schema file unavailable: {exc}") from exc
     if not isinstance(data["matches"], list):
         raise ValueError("matches: expected an array")
     if not isinstance(data["count"], int) or data["count"] != len(data["matches"]):
@@ -88,6 +81,13 @@ def validate_fixtures(data):
             value = full_time.get(key)
             if value is not None and (not isinstance(value, int) or isinstance(value, bool) or value < 0):
                 raise ValueError(f"{prefix}.score.fullTime.{key}: expected a non-negative integer or null")
+    try:
+        schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+        jsonschema.validate(data, schema, format_checker=jsonschema.FormatChecker())
+    except jsonschema.ValidationError as exc:
+        raise ValueError(f"JSON Schema: {exc.message}") from exc
+    except OSError as exc:
+        raise ValueError(f"JSON Schema file unavailable: {exc}") from exc
     return warnings
 
 
