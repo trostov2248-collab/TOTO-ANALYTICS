@@ -44,7 +44,7 @@ jobs:
             --competition "$COMPETITION" \
             --season "$SEASON" \
             --output "$output"
-          echo "Archive created: `$output`" >> "$GITHUB_STEP_SUMMARY"
+          echo "Archive created: $output" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload historical archive
         uses: actions/upload-artifact@v4
