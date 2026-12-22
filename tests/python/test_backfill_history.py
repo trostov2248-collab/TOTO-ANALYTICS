@@ -39,8 +39,8 @@ class HistoricalBackfillTests(unittest.TestCase):
     def test_finished_only_is_default_and_payload_validates(self):
         payload = {"competition": {"name": "Premier League", "code": "PL"},
                    "matches": [provider_match(), provider_match(2, "SCHEDULED")]}
-        with patch("backfill_history.urlopen", return_value=FakeResponse(payload)):
-            result = fetch_season("secret", "PL", 2023)
+        opener = lambda request, timeout: FakeResponse(payload)
+        result = fetch_season("secret", "PL", 2023, opener=opener)
         self.assertEqual(result["count"], 1)
         self.assertEqual(result["matches"][0]["status"], "FINISHED")
         self.assertTrue(result["archive"]["finishedOnly"])
@@ -49,15 +49,15 @@ class HistoricalBackfillTests(unittest.TestCase):
     def test_can_include_non_finished_when_explicit(self):
         payload = {"competition": {"name": "Premier League", "code": "PL"},
                    "matches": [provider_match(), provider_match(2, "SCHEDULED")]}
-        with patch("backfill_history.urlopen", return_value=FakeResponse(payload)):
-            result = fetch_season("secret", "PL", 2023, include_non_finished=True)
+        opener = lambda request, timeout: FakeResponse(payload)
+        result = fetch_season("secret", "PL", 2023, opener=opener, include_non_finished=True)
         self.assertEqual(result["count"], 2)
         self.assertFalse(result["archive"]["finishedOnly"])
 
     def test_empty_response_is_not_a_valid_archive(self):
-        with patch("backfill_history.urlopen", return_value=FakeResponse({"matches": []})):
-            with self.assertRaisesRegex(RuntimeError, "No matching fixtures"):
-                fetch_season("secret", "PL", 2023)
+        opener = lambda request, timeout: FakeResponse({"matches": []})
+        with self.assertRaisesRegex(RuntimeError, "No matching fixtures"):
+            fetch_season("secret", "PL", 2023, opener=opener)
 
     def test_rejects_invalid_competition_and_season(self):
         with self.assertRaises(ValueError):
