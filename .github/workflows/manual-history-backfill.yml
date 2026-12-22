@@ -1,0 +1,55 @@
+name: Manual historical season backfill
+
+on:
+  workflow_dispatch:
+    inputs:
+      competition:
+        description: "football-data.org competition code (for example PL)"
+        required: true
+        default: "PL"
+        type: string
+      season:
+        description: "Season start year (for example 2023)"
+        required: true
+        default: "2023"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Install validation dependency
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Download and validate historical archive
+        env:
+          FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
+          COMPETITION: ${{ inputs.competition }}
+          SEASON: ${{ inputs.season }}
+        run: |
+          set -euo pipefail
+          output="data/history/${COMPETITION}-${SEASON}.json"
+          python scripts/backfill_history.py \
+            --competition "$COMPETITION" \
+            --season "$SEASON" \
+            --output "$output"
+          echo "Archive created: `$output`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload historical archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: historical-${{ inputs.competition }}-${{ inputs.season }}
+          path: data/history/${{ inputs.competition }}-${{ inputs.season }}.json
+          if-no-files-found: error
+          retention-days: 14
