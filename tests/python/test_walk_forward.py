@@ -33,7 +33,8 @@ class WalkForwardTests(unittest.TestCase):
         rows.append(match(7, 7, 1, 2, 2, 0))
         report = evaluate(rows, min_history=4)
         self.assertEqual(report["evaluated_matches"], 1)
-        self.assertEqual(report["skipped_matches"], 0)
+        # The first six fixtures are correctly skipped: each lacks four prior matches.
+        self.assertEqual(report["skipped_matches"], 6)
         self.assertIsNotNone(report["brier_score_1x2"])
         self.assertIsNotNone(report["historical_frequency_baseline_brier_1x2"])
 
