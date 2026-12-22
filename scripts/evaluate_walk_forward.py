@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Leakage-safe chronological evaluation for a single historical season archive."""
+"""Leakage-safe chronological evaluation across one or more historical archives."""
 import argparse
 import json
 import math
@@ -22,6 +22,26 @@ def outcome(match):
     if not isinstance(home, int) or isinstance(home, bool) or not isinstance(away, int) or isinstance(away, bool):
         return None
     return "home" if home > away else "away" if away > home else "draw"
+
+
+def load_archives(paths):
+    """Load and combine archives, rejecting duplicate match IDs."""
+    matches = []
+    seen_ids = set()
+    for path in paths:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(data, dict) or not isinstance(data.get("matches"), list):
+            raise ValueError(f"{path}: archive must contain a matches array")
+        for match in data["matches"]:
+            if not isinstance(match, dict):
+                raise ValueError(f"{path}: each match must be an object")
+            match_id = match.get("id")
+            if match_id is not None:
+                if match_id in seen_ids:
+                    raise ValueError(f"duplicate match id across archives: {match_id}")
+                seen_ids.add(match_id)
+            matches.append(match)
+    return matches
 
 
 def evaluate(matches, min_history=20):
@@ -64,24 +84,23 @@ def evaluate(matches, min_history=20):
         "log_loss_1x2": round(log_sum / evaluated, 6) if evaluated else None,
         "historical_frequency_baseline_brier_1x2": round(baseline_brier_sum / evaluated, 6) if evaluated else None,
         "historical_frequency_baseline_log_loss_1x2": round(baseline_log_sum / evaluated, 6) if evaluated else None,
-        "note": "Single-archive chronological test; not calibrated; skipped fixtures are excluded. Compare only with adequate sample size."
+        "note": "Chronological evaluation across supplied archives; not calibrated; skipped fixtures are excluded. Compare only with adequate sample size."
     }
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("archive", type=Path, help="validated data/history/CODE-YEAR.json archive")
+    parser.add_argument("archives", type=Path, nargs="+",
+                        help="one or more validated data/history/CODE-YEAR.json archives, in any order")
     parser.add_argument("--min-history", type=int, default=20)
     parser.add_argument("--output", type=Path, help="optional JSON report path")
     args = parser.parse_args(argv)
     if args.min_history < 1:
         parser.error("--min-history must be positive")
     try:
-        data = json.loads(args.archive.read_text(encoding="utf-8"))
-        if not isinstance(data, dict) or not isinstance(data.get("matches"), list):
-            raise ValueError("archive must contain a matches array")
-        report = evaluate(data["matches"], args.min_history)
-        rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\\n"
+        matches = load_archives(args.archives)
+        report = evaluate(matches, args.min_history)
+        rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
         if args.output:
             args.output.parent.mkdir(parents=True, exist_ok=True)
             args.output.write_text(rendered, encoding="utf-8")

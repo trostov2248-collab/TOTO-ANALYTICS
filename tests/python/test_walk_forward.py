@@ -1,10 +1,12 @@
+import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from scripts.evaluate_walk_forward import evaluate
+from scripts.evaluate_walk_forward import evaluate, load_archives
 
 
 def match(mid, day, home, away, hg, ag):
@@ -33,7 +35,6 @@ class WalkForwardTests(unittest.TestCase):
         rows.append(match(7, 7, 1, 2, 2, 0))
         report = evaluate(rows, min_history=4)
         self.assertEqual(report["evaluated_matches"], 1)
-        # The first six fixtures are correctly skipped: each lacks four prior matches.
         self.assertEqual(report["skipped_matches"], 6)
         self.assertIsNotNone(report["brier_score_1x2"])
         self.assertIsNotNone(report["historical_frequency_baseline_brier_1x2"])
@@ -45,6 +46,17 @@ class WalkForwardTests(unittest.TestCase):
         report = evaluate(rows, min_history=1)
         self.assertEqual(report["evaluated_matches"], 0)
         self.assertEqual(report["skipped_matches"], 7)
+
+    def test_loads_multiple_archives_and_rejects_duplicate_ids(self):
+        with tempfile.TemporaryDirectory() as directory:
+            first = Path(directory) / "first.json"
+            second = Path(directory) / "second.json"
+            first.write_text(json.dumps({"matches": [match(1, 1, 1, 2, 1, 0)]}), encoding="utf-8")
+            second.write_text(json.dumps({"matches": [match(2, 2, 1, 2, 0, 0)]}), encoding="utf-8")
+            self.assertEqual([m["id"] for m in load_archives([second, first])], [2, 1])
+            second.write_text(json.dumps({"matches": [match(1, 2, 1, 2, 0, 0)]}), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "duplicate match id"):
+                load_archives([first, second])
 
 
 if __name__ == "__main__":
