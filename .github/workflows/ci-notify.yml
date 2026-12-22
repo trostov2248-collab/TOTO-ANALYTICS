@@ -1,0 +1,52 @@
+name: CI completion notifications
+
+on:
+  workflow_run:
+    workflows: ["TOTO ANALYTICS CI"]
+    types: [completed]
+
+permissions:
+  actions: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  notify:
+    if: ${{ github.event.workflow_run.conclusion != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comment on related pull requests
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const run = context.payload.workflow_run;
+            const prs = run.pull_requests || [];
+            if (prs.length === 0) {
+              core.info("This CI run is not associated with a pull request; no PR comment is needed.");
+              return;
+            }
+
+            const passed = run.conclusion === "success";
+            const icon = passed ? "✅" : "❌";
+            const status = passed ? "успешно завершён" : "завершён с ошибкой";
+            const body = [
+              "### " + icon + " Автоматическая проверка TOTO ANALYTICS",
+              "",
+              "CI **" + status + "**.",
+              "",
+              "- Результат: `" + run.conclusion + "`",
+              "- Ветка: `" + run.head_branch + "`",
+              "- Commit: `" + run.head_sha.slice(0, 7) + "`",
+              "- [Открыть подробный отчёт GitHub Actions](" + run.html_url + ")",
+              "",
+              "_Сообщение создано автоматически после завершения CI._"
+            ].join("\n");
+
+            for (const pr of prs) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: pr.number,
+                body
+              });
+            }

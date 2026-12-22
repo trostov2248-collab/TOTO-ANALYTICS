@@ -37,3 +37,16 @@ Before using an archive for model evaluation:
 5. Keep competitions/seasons with insufficient coverage out of model training and evaluation.
 
 No forecasts are published to the public site by this downloader.
+
+
+## Chronological model evaluation
+
+After downloading and validating an archive, run a leakage-safe chronological evaluation:
+
+```bash
+python scripts/evaluate_walk_forward.py data/history/PL-2023.json --output reports/PL-2023-evaluation.json
+```
+
+For each finished match, the evaluator trains only on finished matches in the same competition with a strictly earlier kickoff timestamp. Matches at the same kickoff time are excluded to avoid using results that would not have been known. It reports multiclass 1X2 Brier score and log loss, alongside a historical-frequency baseline, plus evaluated/skipped sample counts.
+
+This is a first diagnostic, not a claim of model quality: a single season is a small sample, the current Poisson model is uncalibrated, and the baseline is calculated from the same pre-match history. Evaluate multiple seasons with a proper time split before making production decisions. No forecast output is published by this tool.
