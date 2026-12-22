@@ -26,8 +26,10 @@ class WalkForwardTests(unittest.TestCase):
     def test_uses_only_strictly_prior_matches(self):
         rows = []
         # Six prior matches give each test fixture teams the required home/away splits.
+        # Both sides score in the archive so the Poisson goal averages are usable.
         for i in range(1, 7):
-            rows.append(match(i, i, 1 if i % 2 else 3, 2 if i % 2 else 4, 2, 0))
+            rows.append(match(i, i, 1 if i % 2 else 3, 2 if i % 2 else 4,
+                              2 if i % 2 else 1, 1 if i % 2 else 0))
         rows.append(match(7, 7, 1, 2, 2, 0))
         report = evaluate(rows, min_history=4)
         self.assertEqual(report["evaluated_matches"], 1)
