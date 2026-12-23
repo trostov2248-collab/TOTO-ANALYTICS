@@ -1,151 +1,21 @@
-(function (root) {
-  "use strict";
-
-  const TIME_ZONE = "Europe/Helsinki";
-  const STATUS_LABELS = {
-    SCHEDULED: "Запланирован",
-    TIMED: "Время подтверждено",
-    IN_PLAY: "Идёт матч",
-    PAUSED: "Перерыв",
-    FINISHED: "Завершён",
-    POSTPONED: "Перенесён",
-    SUSPENDED: "Приостановлен",
-    CANCELLED: "Отменён",
-    AWARDED: "Технический результат"
-  };
-
-  function escapeHtml(value) {
-    return String(value ?? "").replace(/[&<>"']/g, ch => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    })[ch]);
-  }
-
-  function dateKey(value, timeZone = TIME_ZONE) {
-    if (!value) return "";
-    const parts = new Intl.DateTimeFormat("en-CA", {
-      year: "numeric", month: "2-digit", day: "2-digit", timeZone
-    }).formatToParts(new Date(value));
-    const part = type => parts.find(item => item.type === type)?.value || "";
-    return part("year") + "-" + part("month") + "-" + part("day");
-  }
-
-  function formatDate(value, timeZone = TIME_ZONE) {
-    if (!value || Number.isNaN(new Date(value).getTime())) return "Время неизвестно";
-    return new Intl.DateTimeFormat("ru-RU", {
-      day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone
-    }).format(new Date(value));
-  }
-
-  function sourceFreshness(updatedAt, now = new Date()) {
-    if (!updatedAt || Number.isNaN(new Date(updatedAt).getTime())) return "unavailable";
-    const ageHours = (now.getTime() - new Date(updatedAt).getTime()) / 3600000;
-    if (ageHours < -0.05) return "invalid";
-    if (ageHours <= 8) return "fresh";
-    if (ageHours <= 12) return "delayed";
-    return "stale";
-  }
-
-  function statusLabel(status) {
-    return STATUS_LABELS[status] || "Статус уточняется";
-  }
-
-  function getCompetitions(matches) {
-    const unique = new Map();
-    (Array.isArray(matches) ? matches : []).forEach(match => {
-      const competition = match.competition || {};
-      if (competition.code) {
-        unique.set(competition.code, competition.name || competition.code);
-      }
-    });
-    return Array.from(unique, ([code, name]) => ({ code, name }))
-      .sort((a, b) => a.name.localeCompare(b.name, "ru"));
-  }
-
-  function filterMatches(matches, competitionCode = "all") {
-    return (Array.isArray(matches) ? matches : [])
-      .filter(match => competitionCode === "all" || match.competition?.code === competitionCode)
-      .slice()
-      .sort((a, b) => new Date(a.utcDate) - new Date(b.utcDate));
-  }
-
-  function countToday(matches, now = new Date(), timeZone = TIME_ZONE) {
-    const today = dateKey(now.toISOString(), timeZone);
-    return (Array.isArray(matches) ? matches : [])
-      .filter(match => match.utcDate && dateKey(match.utcDate, timeZone) === today).length;
-  }
-
-  function renderMatches(matches) {
-    if (!matches.length) {
-      return '<div class="note">В выбранном временном окне матчей нет. Это не ошибка и не демонстрационные данные.</div>';
-    }
-    return matches.map(match => {
-      const competition = match.competition || {};
-      const home = match.homeTeam || {};
-      const away = match.awayTeam || {};
-      const status = match.status || "UNKNOWN";
-      const score = (match.score || {}).fullTime || {};
-      const hasScore = score.home !== null && score.home !== undefined &&
-        score.away !== null && score.away !== undefined;
-      const showScore = ["FINISHED", "IN_PLAY", "PAUSED", "AWARDED"].includes(status) && hasScore;
-      const center = showScore ? escapeHtml(score.home + " : " + score.away) : "VS";
-      return '<article class="match" data-code="' + escapeHtml(competition.code || "") + '">' +
-        '<div class="meta"><span class="league">' + escapeHtml(competition.name || "Соревнование") +
-        '</span><span>' + escapeHtml(formatDate(match.utcDate)) + '</span></div>' +
-        '<div class="teams"><div class="team"><span class="crest">' +
-        escapeHtml(String(home.name || "?").slice(0, 3).toUpperCase()) + '</span>' +
-        escapeHtml(home.name || "Команда не указана") + '</div><div class="vs">' + center +
-        '</div><div class="team">' + escapeHtml(away.name || "Команда не указана") +
-        '<span class="crest">' + escapeHtml(String(away.name || "?").slice(0, 3).toUpperCase()) +
-        '</span></div></div><div class="matchfoot"><span>' +
-        escapeHtml(statusLabel(status)) + '</span><span>football-data.org</span></div></article>';
-    }).join("");
-  }
-
-  function init(document, data, now = new Date()) {
-    const matches = Array.isArray(data.matches) ? data.matches : [];
-    const freshness = sourceFreshness(data.updatedAt, now);
-    const systemStatus = document.getElementById("system-status");
-    const updated = document.getElementById("data-updated");
-    const competitionFilters = document.getElementById("competition-filters");
-    const target = document.getElementById("matches");
-    const freshnessLabels = {
-      fresh: "● ДАННЫЕ АКТУАЛЬНЫ",
-      delayed: "● ЗАДЕРЖКА ОБНОВЛЕНИЯ",
-      stale: "● ДАННЫЕ УСТАРЕЛИ",
-      invalid: "● НЕКОРРЕКТНОЕ ВРЕМЯ ОБНОВЛЕНИЯ",
-      unavailable: "● ИСТОЧНИК НЕ НАСТРОЕН"
-    };
-
-    systemStatus.textContent = freshnessLabels[freshness];
-    systemStatus.dataset.freshness = freshness;
-    updated.textContent = data.updatedAt ? "Обновлено " + formatDate(data.updatedAt) : "Нет синхронизации";
-    document.getElementById("stat-today").textContent = countToday(matches, now);
-    document.getElementById("stat-loaded").textContent = matches.length;
-    document.getElementById("today").textContent = new Intl.DateTimeFormat("ru-RU", {
-      weekday: "long", day: "2-digit", month: "long", year: "numeric", timeZone: TIME_ZONE
-    }).format(now).toUpperCase();
-
-    const competitions = getCompetitions(matches);
-    competitionFilters.innerHTML = '<button class="filter active" data-league="all">Все соревнования</button>' +
-      competitions.map(item => '<button class="filter" data-league="' + escapeHtml(item.code) +
-        '">' + escapeHtml(item.name) + '</button>').join("");
-
-    function applyFilter(code) {
-      target.innerHTML = renderMatches(filterMatches(matches, code));
-      competitionFilters.querySelectorAll(".filter").forEach(button => {
-        button.classList.toggle("active", button.dataset.league === code);
-      });
-    }
-
-    competitionFilters.addEventListener("click", event => {
-      const button = event.target.closest("button[data-league]");
-      if (button) applyFilter(button.dataset.league);
-    });
-    applyFilter("all");
-  }
-
-  const api = { TIME_ZONE, dateKey, formatDate, sourceFreshness, statusLabel,
-    getCompetitions, filterMatches, countToday, renderMatches, init };
-  if (typeof module !== "undefined" && module.exports) module.exports = api;
-  root.TotoAnalytics = api;
-})(typeof globalThis !== "undefined" ? globalThis : this);
+(function(root){"use strict";
+const TIME_ZONE="Europe/Helsinki";
+const STATUS_LABELS={SCHEDULED:"Запланирован",TIMED:"Время подтверждено",IN_PLAY:"Идёт матч",PAUSED:"Перерыв",FINISHED:"Завершён",POSTPONED:"Перенесён",SUSPENDED:"Приостановлен",CANCELLED:"Отменён",AWARDED:"Технический результат"};
+function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+function dateKey(value,timeZone=TIME_ZONE){if(!value)return"";const p=new Intl.DateTimeFormat("en-CA",{year:"numeric",month:"2-digit",day:"2-digit",timeZone}).formatToParts(new Date(value));const g=t=>p.find(x=>x.type===t)?.value||"";return g("year")+"-"+g("month")+"-"+g("day");}
+function formatDate(value,timeZone=TIME_ZONE){if(!value||Number.isNaN(new Date(value).getTime()))return"Время неизвестно";return new Intl.DateTimeFormat("ru-RU",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit",timeZone}).format(new Date(value));}
+function sourceFreshness(updatedAt,now=new Date()){if(!updatedAt||Number.isNaN(new Date(updatedAt).getTime()))return"unavailable";const age=(now.getTime()-new Date(updatedAt).getTime())/3600000;if(age<-.05)return"invalid";if(age<=8)return"fresh";if(age<=12)return"delayed";return"stale";}
+function statusLabel(status){return STATUS_LABELS[status]||"Статус уточняется";}
+function getCompetitions(matches){const m=new Map();(Array.isArray(matches)?matches:[]).forEach(x=>{const c=x.competition||{};if(c.code)m.set(c.code,c.name||c.code);});return Array.from(m,([code,name])=>({code,name})).sort((a,b)=>a.name.localeCompare(b.name,"ru"));}
+function filterMatches(matches,code="all"){return(Array.isArray(matches)?matches:[]).filter(x=>code==="all"||x.competition?.code===code).slice().sort((a,b)=>new Date(a.utcDate)-new Date(b.utcDate));}
+function countToday(matches,now=new Date(),tz=TIME_ZONE){const today=dateKey(now.toISOString(),tz);return(Array.isArray(matches)?matches:[]).filter(x=>x.utcDate&&dateKey(x.utcDate,tz)===today).length;}
+function renderMatches(matches){if(!matches.length)return'<div class="note">В выбранном временном окне матчей нет. Демонстрационные пары не используются.</div>';return matches.map(m=>{const c=m.competition||{},h=m.homeTeam||{},a=m.awayTeam||{},s=m.status||"UNKNOWN",score=m.score?.fullTime||{},has=score.home!=null&&score.away!=null,show=["FINISHED","IN_PLAY","PAUSED","AWARDED"].includes(s)&&has,center=show?escapeHtml(score.home+" : "+score.away):"VS";return'<article class="match"><div class="meta"><span class="league">'+escapeHtml(c.name||"Соревнование")+'</span><span>'+escapeHtml(formatDate(m.utcDate))+'</span></div><div class="teams"><div class="team"><span class="crest">'+escapeHtml(String(h.name||"?").slice(0,3).toUpperCase())+'</span><span class="team-name">'+escapeHtml(h.name||"Команда не указана")+'</span></div><div class="vs">'+center+'</div><div class="team"><span class="team-name">'+escapeHtml(a.name||"Команда не указана")+'</span><span class="crest">'+escapeHtml(String(a.name||"?").slice(0,3).toUpperCase())+'</span></div></div><div class="matchfoot"><span>'+escapeHtml(statusLabel(s))+'</span><span>football-data.org</span></div></article>';}).join("");}
+function calculateStandings(matches,code){const rows=new Map();const get=id=>{if(!rows.has(id))rows.set(id,{id,name:"",p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0});return rows.get(id);};matches.filter(m=>m.competition?.code===code&&m.status==="FINISHED"&&m.score?.fullTime?.home!=null&&m.score?.fullTime?.away!=null).forEach(m=>{const h=get(m.homeTeam?.id||m.homeTeam?.name),a=get(m.awayTeam?.id||m.awayTeam?.name);h.name=m.homeTeam?.name||"—";a.name=m.awayTeam?.name||"—";const x=m.score.fullTime.home,y=m.score.fullTime.away;h.p++;a.p++;h.gf+=x;h.ga+=y;a.gf+=y;a.ga+=x;if(x>y){h.w++;a.l++;h.pts+=3;}else if(x<y){a.w++;h.l++;a.pts+=3;}else{h.d++;a.d++;h.pts++;a.pts++;}});return Array.from(rows.values()).sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||a.name.localeCompare(b.name,"ru"));}
+function renderTable(rows){if(!rows.length)return'<div class="note">Пока недостаточно завершённых матчей для таблицы этого турнира.</div>';return'<table><thead><tr><th>#</th><th>Команда</th><th>И</th><th>В</th><th>Н</th><th>П</th><th>Мячи</th><th>О</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr><td class="rank">'+(i+1)+'</td><td>'+escapeHtml(r.name)+'</td><td>'+r.p+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+r.gf+':'+r.ga+'</td><td><b>'+r.pts+'</b></td></tr>').join("")+'</tbody></table>';}
+function init(document,data,now=new Date()){const matches=Array.isArray(data.matches)?data.matches:[],fresh=sourceFreshness(data.updatedAt,now),labels={fresh:"● ДАННЫЕ АКТУАЛЬНЫ",delayed:"● ЗАДЕРЖКА ОБНОВЛЕНИЯ",stale:"● ДАННЫЕ УСТАРЕЛИ",invalid:"● НЕКОРРЕКТНОЕ ВРЕМЯ",unavailable:"● ИСТОЧНИК НЕ НАСТРОЕН"};const status=document.getElementById("system-status");status.textContent=labels[fresh];status.dataset.freshness=fresh;document.getElementById("data-updated").textContent=data.updatedAt?"Обновлено "+formatDate(data.updatedAt):"Нет синхронизации";document.getElementById("stat-today").textContent=countToday(matches,now);document.getElementById("stat-loaded").textContent=matches.length;document.getElementById("stat-leagues").textContent=getCompetitions(matches).length;document.getElementById("stat-finished").textContent=matches.filter(m=>m.status==="FINISHED").length;document.getElementById("today").textContent=new Intl.DateTimeFormat("ru-RU",{weekday:"long",day:"2-digit",month:"long",year:"numeric",timeZone:TIME_ZONE}).format(now).toUpperCase();
+const competitions=getCompetitions(matches),filters=document.getElementById("competition-filters"),target=document.getElementById("matches");filters.innerHTML='<button class="filter active" data-league="all">Все соревнования</button>'+competitions.map(c=>'<button class="filter" data-league="'+escapeHtml(c.code)+'">'+escapeHtml(c.name)+'</button>').join("");function apply(code){const list=filterMatches(matches,code);target.innerHTML=renderMatches(list);filters.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b.dataset.league===code));}filters.addEventListener("click",e=>{const b=e.target.closest("button[data-league]");if(b)apply(b.dataset.league);});apply("all");document.getElementById("home-matches").innerHTML=renderMatches(filterMatches(matches).slice(0,7));
+const tf=document.getElementById("table-filters"),stand=document.getElementById("standings");tf.innerHTML=competitions.map((c,i)=>'<button class="filter '+(i===0?"active":"")+'" data-table="'+escapeHtml(c.code)+'">'+escapeHtml(c.name)+'</button>').join("");function showTable(code){stand.innerHTML=renderTable(calculateStandings(matches,code));tf.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.table===code));}if(competitions.length)showTable(competitions[0].code);tf.addEventListener("click",e=>{const b=e.target.closest("button[data-table]");if(b)showTable(b.dataset.table);});
+const teams=new Map();matches.forEach(m=>[m.homeTeam,m.awayTeam].forEach(t=>{if(t?.name)teams.set(t.id||t.name,t.name);}));document.getElementById("team-list").innerHTML=Array.from(teams.values()).sort((a,b)=>a.localeCompare(b,"ru")).map(name=>'<article class="team-card"><b>'+escapeHtml(name)+'</b><small>Есть в базе матчей</small></article>').join("")||'<div class="note">Команды появятся после загрузки матчей.</div>';
+}
+const api={TIME_ZONE,dateKey,formatDate,sourceFreshness,statusLabel,getCompetitions,filterMatches,countToday,renderMatches,calculateStandings,renderTable,init};if(typeof module!=="undefined"&&module.exports)module.exports=api;root.TotoAnalytics=api;
+})(typeof globalThis!=="undefined"?globalThis:this);
