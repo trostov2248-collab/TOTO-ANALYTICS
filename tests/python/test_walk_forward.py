@@ -38,6 +38,14 @@ class WalkForwardTests(unittest.TestCase):
         self.assertEqual(report["skipped_matches"], 6)
         self.assertIsNotNone(report["brier_score_1x2"])
         self.assertIsNotNone(report["historical_frequency_baseline_brier_1x2"])
+        for metric in ("brier_score_btts", "log_loss_btts",
+                       "historical_frequency_baseline_brier_btts",
+                       "brier_score_over_2_5", "log_loss_over_2_5",
+                       "historical_frequency_baseline_brier_over_2_5"):
+            self.assertIsNotNone(report[metric])
+        for metric in ("brier_score_btts", "brier_score_over_2_5"):
+            self.assertGreaterEqual(report[metric], 0)
+            self.assertLessEqual(report[metric], 1)
 
     def test_same_kickoff_matches_do_not_enter_history(self):
         rows = [match(i, 1, 1 if i % 2 else 3, 2 if i % 2 else 4, 1, 0)
