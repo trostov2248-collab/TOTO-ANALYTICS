@@ -1,0 +1,117 @@
+name: Bulk historical backfill
+
+on:
+  workflow_dispatch:
+    inputs:
+      competitions:
+        description: "Comma-separated football-data.org competition codes (max 3, e.g. PL,PD,BL1)"
+        required: true
+        default: "PL"
+        type: string
+      seasons:
+        description: "Comma-separated season start years (max 3, e.g. 2022,2023,2024)"
+        required: true
+        default: "2022,2023,2024"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bulk-history-backfill
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Install validation dependency
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Download and validate requested archives
+        env:
+          FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
+          COMPETITION_CODES: ${{ inputs.competitions }}
+          SEASONS: ${{ inputs.seasons }}
+        run: |
+          set -euo pipefail
+          IFS=',' read -r -a competitions <<< "$COMPETITION_CODES"
+          IFS=',' read -r -a seasons <<< "$SEASONS"
+
+          if (( ${#competitions[@]} < 1 || ${#competitions[@]} > 3 )); then
+            echo "Provide between 1 and 3 competition codes." >&2
+            exit 1
+          fi
+          if (( ${#seasons[@]} < 1 || ${#seasons[@]} > 3 )); then
+            echo "Provide between 1 and 3 season years." >&2
+            exit 1
+          fi
+          if (( ${#competitions[@]} * ${#seasons[@]} > 9 )); then
+            echo "A run is limited to 9 archives." >&2
+            exit 1
+          fi
+
+          declare -A seen_competitions=()
+          declare -A seen_seasons=()
+          for code in "${competitions[@]}"; do
+            code="$(printf '%s' "$code" | xargs)"
+            if [[ ! "$code" =~ ^[A-Z0-9-]{2,10}$ ]]; then
+              echo "Invalid competition code: $code" >&2
+              exit 1
+            fi
+            if [[ -n "${seen_competitions[$code]:-}" ]]; then
+              echo "Duplicate competition code: $code" >&2
+              exit 1
+            fi
+            seen_competitions[$code]=1
+          done
+          for year in "${seasons[@]}"; do
+            year="$(printf '%s' "$year" | xargs)"
+            if [[ ! "$year" =~ ^[0-9]{4}$ ]]; then
+              echo "Invalid season year: $year" >&2
+              exit 1
+            fi
+            if [[ -n "${seen_seasons[$year]:-}" ]]; then
+              echo "Duplicate season year: $year" >&2
+              exit 1
+            fi
+            seen_seasons[$year]=1
+          done
+
+          mkdir -p data/history
+          total=0
+          for code in "${competitions[@]}"; do
+            code="$(printf '%s' "$code" | xargs)"
+            for year in "${seasons[@]}"; do
+              year="$(printf '%s' "$year" | xargs)"
+              output="data/history/${code}-${year}.json"
+              echo "Fetching ${code} season ${year}..."
+              python scripts/backfill_history.py \
+                --competition "$code" \
+                --season "$year" \
+                --output "$output"
+              total=$((total + 1))
+              if (( total < ${#competitions[@]} * ${#seasons[@]} )); then
+                sleep 6
+              fi
+            done
+          done
+          echo "Validated archives created: $total" >> "$GITHUB_STEP_SUMMARY"
+          find data/history -maxdepth 1 -type f -name '*.json' -printf '%f\n' | sort >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload historical archives
+        uses: actions/upload-artifact@v4
+        with:
+          name: historical-bulk-${{ github.run_id }}
+          path: data/history/*.json
+          if-no-files-found: error
+          retention-days: 14
