@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "provider": "football-data.org",
   "providerUrl": "https://www.football-data.org/",
-  "updatedAt": "2026-12-23T01:28:45.442466+00:00",
+  "updatedAt": "2026-12-23T07:32:34.709879+00:00",
   "dateFrom": "2026-12-22",
   "dateTo": "2026-12-30",
   "count": 45,
@@ -72,38 +72,6 @@
       }
     },
     {
-      "id": 562026,
-      "utcDate": "2026-12-26T12:30:00Z",
-      "status": "SCHEDULED",
-      "matchday": 23,
-      "competition": {
-        "name": "Championship",
-        "code": "ELC",
-        "area": null
-      },
-      "homeTeam": {
-        "id": 356,
-        "name": "Sheffield United FC",
-        "crest": "https://crests.football-data.org/356.png"
-      },
-      "awayTeam": {
-        "id": 343,
-        "name": "Middlesbrough FC",
-        "crest": "https://crests.football-data.org/343.png"
-      },
-      "score": {
-        "winner": null,
-        "fullTime": {
-          "home": null,
-          "away": null
-        },
-        "halfTime": {
-          "home": null,
-          "away": null
-        }
-      }
-    },
-    {
       "id": 560702,
       "utcDate": "2026-12-26T12:30:00Z",
       "status": "TIMED",
@@ -154,6 +122,294 @@
         "id": 328,
         "name": "Burnley FC",
         "crest": "https://crests.football-data.org/328.png"
+      },
+      "score": {
+        "winner": null,
+        "fullTime": {
+          "home": null,
+          "away": null
+        },
+        "halfTime": {
+          "home": null,
+          "away": null
+        }
+      }
+    },
+    {
+      "id": 562026,
+      "utcDate": "2026-12-26T12:30:00Z",
+      "status": "SCHEDULED",
+      "matchday": 23,
+      "competition": {
+        "name": "Championship",
+        "code": "ELC",
+        "area": null
+      },
+      "homeTeam": {
+        "id": 356,
+        "name": "Sheffield United FC",
+        "crest": "https://crests.football-data.org/356.png"
+      },
+      "awayTeam": {
+        "id": 343,
+        "name": "Middlesbrough FC",
+        "crest": "https://crests.football-data.org/343.png"
+      },
+      "score": {
+        "winner": null,
+        "fullTime": {
+          "home": null,
+          "away": null
+        },
+        "halfTime": {
+          "home": null,
+          "away": null
+        }
+      }
+    },
+    {
+      "id": 562031,
+      "utcDate": "2026-12-26T15:00:00Z",
+      "status": "SCHEDULED",
+      "matchday": 23,
+      "competition": {
+        "name": "Championship",
+        "code": "ELC",
+        "area": null
+      },
+      "homeTeam": {
+        "id": 69,
+        "name": "Queens Park Rangers FC",
+        "crest": "https://crests.football-data.org/69.png"
+      },
+      "awayTeam": {
+        "id": 387,
+        "name": "Bristol City FC",
+        "crest": "https://crests.football-data.org/387.png"
+      },
+      "score": {
+        "winner": null,
+        "fullTime": {
+          "home": null,
+          "away": null
+        },
+        "halfTime": {
+          "home": null,
+          "away": null
+        }
+      }
+    },
+    {
+      "id": 562027,
+      "utcDate": "2026-12-26T15:00:00Z",
+      "status": "SCHEDULED",
+      "matchday": 23,
+      "competition": {
+        "name": "Championship",
+        "code": "ELC",
+        "area": null
+      },
+      "homeTeam": {
+        "id": 325,
+        "name": "Portsmouth FC",
+        "crest": "https://crests.football-data.org/325.png"
+      },
+      "awayTeam": {
+        "id": 346,
+        "name": "Watford FC",
+        "crest": "https://crests.football-data.org/346.png"
+      },
+      "score": {
+        "winner": null,
+        "fullTime": {
+          "home": null,
+          "away": null
+        },
+        "halfTime": {
+          "home": null,
+          "away": null
+        }
+      }
+    },
+    {
+      "id": 562033,
+      "utcDate": "2026-12-26T15:00:00Z",
+      "status": "SCHEDULED",
+      "matchday": 23,
+      "competition": {
+        "name": "Championship",
+        "code": "ELC",
+        "area": null
+      },
+      "homeTeam": {
+        "id": 715,
+        "name": "Cardiff City FC",
+        "crest": "https://crests.football-data.org/715.png"
+      },
+      "awayTeam": {
+        "id": 384,
+        "name": "Millwall FC",
+        "crest": "https://crests.football-data.org/384.png"
+      },
+      "score": {
+        "winner": null,
+        "fullTime": {
+          "home": null,
+          "away": null
+        },
+        "halfTime": {
+          "home": null,
+          "away": null
+        }
+      }
+    },
+    {
+      "id": 560708,
+      "utcDate": "2026-12-26T15:00:00Z",
+      "status": "TIMED",
+      "matchday": 17,
+      "competition": {
+        "name": "Premier League",
+        "code": "PL",
+        "area": null
+      },
+      "homeTeam": {
+        "id": 63,
+        "name": "Fulham FC",
+        "crest": "https://crests.football-data.org/63.png"
+      },
+      "awayTeam": {
+        "id": 397,
+        "name": "Brighton & Hove Albion FC",
+        "crest": "https://crests.football-data.org/397.png"
+      },
+      "score": {
+        "winner": null,
+        "fullTime": {
+          "home": null,
+          "away": null
+        },
+        "halfTime": {
+          "home": null,
+          "away": null
+        }
+      }
+    },
+    {
+      "id": 562029,
+      "utcDate": "2026-12-26T15:00:00Z",
+      "status": "SCHEDULED",
+      "matchday": 23,
+      "competition": {
+        "name": "Championship",
+        "code": "ELC",
+        "area": null
+      },
+      "homeTeam": {
+        "id": 563,
+        "name": "West Ham United FC",
+        "crest": "https://crests.football-data.org/563.png"
+      },
+      "awayTeam": {
+        "id": 68,
+        "name": "Norwich City FC",
+        "crest": "https://crests.football-data.org/68.png"
+      },
+      "score": {
+        "winner": null,
+        "fullTime": {
+          "home": null,
+          "away": null
+        },
+        "halfTime": {
+          "home": null,
+          "away": null
+        }
+      }
+    },
+    {
+      "id": 562035,
+      "utcDate": "2026-12-26T15:00:00Z",
+      "status": "SCHEDULED",
+      "matchday": 23,
+      "competition": {
+        "name": "Championship",
+        "code": "ELC",
+        "area": null
+      },
+      "homeTeam": {
+        "id": 1081,
+        "name": "Preston North End FC",
+        "crest": "https://crests.football-data.org/1081.png"
+      },
+      "awayTeam": {
+        "id": 342,
+        "name": "Derby County FC",
+        "crest": "https://crests.football-data.org/342.png"
+      },
+      "score": {
+        "winner": null,
+        "fullTime": {
+          "home": null,
+          "away": null
+        },
+        "halfTime": {
+          "home": null,
+          "away": null
+        }
+      }
+    },
+    {
+      "id": 560705,
+      "utcDate": "2026-12-26T15:00:00Z",
+      "status": "TIMED",
+      "matchday": 17,
+      "competition": {
+        "name": "Premier League",
+        "code": "PL",
+        "area": null
+      },
+      "homeTeam": {
+        "id": 62,
+        "name": "Everton FC",
+        "crest": "https://crests.football-data.org/62.png"
+      },
+      "awayTeam": {
+        "id": 71,
+        "name": "Sunderland AFC",
+        "crest": "https://crests.football-data.org/71.png"
+      },
+      "score": {
+        "winner": null,
+        "fullTime": {
+          "home": null,
+          "away": null
+        },
+        "halfTime": {
+          "home": null,
+          "away": null
+        }
+      }
+    },
+    {
+      "id": 562036,
+      "utcDate": "2026-12-26T15:00:00Z",
+      "status": "SCHEDULED",
+      "matchday": 23,
+      "competition": {
+        "name": "Championship",
+        "code": "ELC",
+        "area": null
+      },
+      "homeTeam": {
+        "id": 348,
+        "name": "Charlton Athletic FC",
+        "crest": "https://crests.football-data.org/348.png"
+      },
+      "awayTeam": {
+        "id": 340,
+        "name": "Southampton FC",
+        "crest": "https://crests.football-data.org/340.png"
       },
       "score": {
         "winner": null,
@@ -346,262 +602,6 @@
         "id": 72,
         "name": "Swansea City AFC",
         "crest": "https://crests.football-data.org/72.png"
-      },
-      "score": {
-        "winner": null,
-        "fullTime": {
-          "home": null,
-          "away": null
-        },
-        "halfTime": {
-          "home": null,
-          "away": null
-        }
-      }
-    },
-    {
-      "id": 560705,
-      "utcDate": "2026-12-26T15:00:00Z",
-      "status": "TIMED",
-      "matchday": 17,
-      "competition": {
-        "name": "Premier League",
-        "code": "PL",
-        "area": null
-      },
-      "homeTeam": {
-        "id": 62,
-        "name": "Everton FC",
-        "crest": "https://crests.football-data.org/62.png"
-      },
-      "awayTeam": {
-        "id": 71,
-        "name": "Sunderland AFC",
-        "crest": "https://crests.football-data.org/71.png"
-      },
-      "score": {
-        "winner": null,
-        "fullTime": {
-          "home": null,
-          "away": null
-        },
-        "halfTime": {
-          "home": null,
-          "away": null
-        }
-      }
-    },
-    {
-      "id": 562036,
-      "utcDate": "2026-12-26T15:00:00Z",
-      "status": "SCHEDULED",
-      "matchday": 23,
-      "competition": {
-        "name": "Championship",
-        "code": "ELC",
-        "area": null
-      },
-      "homeTeam": {
-        "id": 348,
-        "name": "Charlton Athletic FC",
-        "crest": "https://crests.football-data.org/348.png"
-      },
-      "awayTeam": {
-        "id": 340,
-        "name": "Southampton FC",
-        "crest": "https://crests.football-data.org/340.png"
-      },
-      "score": {
-        "winner": null,
-        "fullTime": {
-          "home": null,
-          "away": null
-        },
-        "halfTime": {
-          "home": null,
-          "away": null
-        }
-      }
-    },
-    {
-      "id": 562027,
-      "utcDate": "2026-12-26T15:00:00Z",
-      "status": "SCHEDULED",
-      "matchday": 23,
-      "competition": {
-        "name": "Championship",
-        "code": "ELC",
-        "area": null
-      },
-      "homeTeam": {
-        "id": 325,
-        "name": "Portsmouth FC",
-        "crest": "https://crests.football-data.org/325.png"
-      },
-      "awayTeam": {
-        "id": 346,
-        "name": "Watford FC",
-        "crest": "https://crests.football-data.org/346.png"
-      },
-      "score": {
-        "winner": null,
-        "fullTime": {
-          "home": null,
-          "away": null
-        },
-        "halfTime": {
-          "home": null,
-          "away": null
-        }
-      }
-    },
-    {
-      "id": 562033,
-      "utcDate": "2026-12-26T15:00:00Z",
-      "status": "SCHEDULED",
-      "matchday": 23,
-      "competition": {
-        "name": "Championship",
-        "code": "ELC",
-        "area": null
-      },
-      "homeTeam": {
-        "id": 715,
-        "name": "Cardiff City FC",
-        "crest": "https://crests.football-data.org/715.png"
-      },
-      "awayTeam": {
-        "id": 384,
-        "name": "Millwall FC",
-        "crest": "https://crests.football-data.org/384.png"
-      },
-      "score": {
-        "winner": null,
-        "fullTime": {
-          "home": null,
-          "away": null
-        },
-        "halfTime": {
-          "home": null,
-          "away": null
-        }
-      }
-    },
-    {
-      "id": 560708,
-      "utcDate": "2026-12-26T15:00:00Z",
-      "status": "TIMED",
-      "matchday": 17,
-      "competition": {
-        "name": "Premier League",
-        "code": "PL",
-        "area": null
-      },
-      "homeTeam": {
-        "id": 63,
-        "name": "Fulham FC",
-        "crest": "https://crests.football-data.org/63.png"
-      },
-      "awayTeam": {
-        "id": 397,
-        "name": "Brighton & Hove Albion FC",
-        "crest": "https://crests.football-data.org/397.png"
-      },
-      "score": {
-        "winner": null,
-        "fullTime": {
-          "home": null,
-          "away": null
-        },
-        "halfTime": {
-          "home": null,
-          "away": null
-        }
-      }
-    },
-    {
-      "id": 562029,
-      "utcDate": "2026-12-26T15:00:00Z",
-      "status": "SCHEDULED",
-      "matchday": 23,
-      "competition": {
-        "name": "Championship",
-        "code": "ELC",
-        "area": null
-      },
-      "homeTeam": {
-        "id": 563,
-        "name": "West Ham United FC",
-        "crest": "https://crests.football-data.org/563.png"
-      },
-      "awayTeam": {
-        "id": 68,
-        "name": "Norwich City FC",
-        "crest": "https://crests.football-data.org/68.png"
-      },
-      "score": {
-        "winner": null,
-        "fullTime": {
-          "home": null,
-          "away": null
-        },
-        "halfTime": {
-          "home": null,
-          "away": null
-        }
-      }
-    },
-    {
-      "id": 562035,
-      "utcDate": "2026-12-26T15:00:00Z",
-      "status": "SCHEDULED",
-      "matchday": 23,
-      "competition": {
-        "name": "Championship",
-        "code": "ELC",
-        "area": null
-      },
-      "homeTeam": {
-        "id": 1081,
-        "name": "Preston North End FC",
-        "crest": "https://crests.football-data.org/1081.png"
-      },
-      "awayTeam": {
-        "id": 342,
-        "name": "Derby County FC",
-        "crest": "https://crests.football-data.org/342.png"
-      },
-      "score": {
-        "winner": null,
-        "fullTime": {
-          "home": null,
-          "away": null
-        },
-        "halfTime": {
-          "home": null,
-          "away": null
-        }
-      }
-    },
-    {
-      "id": 562031,
-      "utcDate": "2026-12-26T15:00:00Z",
-      "status": "SCHEDULED",
-      "matchday": 23,
-      "competition": {
-        "name": "Championship",
-        "code": "ELC",
-        "area": null
-      },
-      "homeTeam": {
-        "id": 69,
-        "name": "Queens Park Rangers FC",
-        "crest": "https://crests.football-data.org/69.png"
-      },
-      "awayTeam": {
-        "id": 387,
-        "name": "Bristol City FC",
-        "crest": "https://crests.football-data.org/387.png"
       },
       "score": {
         "winner": null,
@@ -968,38 +968,6 @@
       }
     },
     {
-      "id": 560719,
-      "utcDate": "2026-12-29T19:30:00Z",
-      "status": "TIMED",
-      "matchday": 18,
-      "competition": {
-        "name": "Premier League",
-        "code": "PL",
-        "area": null
-      },
-      "homeTeam": {
-        "id": 73,
-        "name": "Tottenham Hotspur FC",
-        "crest": "https://crests.football-data.org/73.png"
-      },
-      "awayTeam": {
-        "id": 397,
-        "name": "Brighton & Hove Albion FC",
-        "crest": "https://crests.football-data.org/397.png"
-      },
-      "score": {
-        "winner": null,
-        "fullTime": {
-          "home": null,
-          "away": null
-        },
-        "halfTime": {
-          "home": null,
-          "away": null
-        }
-      }
-    },
-    {
       "id": 560716,
       "utcDate": "2026-12-29T19:30:00Z",
       "status": "TIMED",
@@ -1032,152 +1000,24 @@
       }
     },
     {
-      "id": 562042,
-      "utcDate": "2026-12-29T19:45:00Z",
-      "status": "SCHEDULED",
-      "matchday": 24,
+      "id": 560719,
+      "utcDate": "2026-12-29T19:30:00Z",
+      "status": "TIMED",
+      "matchday": 18,
       "competition": {
-        "name": "Championship",
-        "code": "ELC",
+        "name": "Premier League",
+        "code": "PL",
         "area": null
       },
       "homeTeam": {
-        "id": 68,
-        "name": "Norwich City FC",
-        "crest": "https://crests.football-data.org/68.png"
+        "id": 73,
+        "name": "Tottenham Hotspur FC",
+        "crest": "https://crests.football-data.org/73.png"
       },
       "awayTeam": {
-        "id": 348,
-        "name": "Charlton Athletic FC",
-        "crest": "https://crests.football-data.org/348.png"
-      },
-      "score": {
-        "winner": null,
-        "fullTime": {
-          "home": null,
-          "away": null
-        },
-        "halfTime": {
-          "home": null,
-          "away": null
-        }
-      }
-    },
-    {
-      "id": 562038,
-      "utcDate": "2026-12-29T19:45:00Z",
-      "status": "SCHEDULED",
-      "matchday": 24,
-      "competition": {
-        "name": "Championship",
-        "code": "ELC",
-        "area": null
-      },
-      "homeTeam": {
-        "id": 342,
-        "name": "Derby County FC",
-        "crest": "https://crests.football-data.org/342.png"
-      },
-      "awayTeam": {
-        "id": 356,
-        "name": "Sheffield United FC",
-        "crest": "https://crests.football-data.org/356.png"
-      },
-      "score": {
-        "winner": null,
-        "fullTime": {
-          "home": null,
-          "away": null
-        },
-        "halfTime": {
-          "home": null,
-          "away": null
-        }
-      }
-    },
-    {
-      "id": 562048,
-      "utcDate": "2026-12-29T19:45:00Z",
-      "status": "SCHEDULED",
-      "matchday": 24,
-      "competition": {
-        "name": "Championship",
-        "code": "ELC",
-        "area": null
-      },
-      "homeTeam": {
-        "id": 384,
-        "name": "Millwall FC",
-        "crest": "https://crests.football-data.org/384.png"
-      },
-      "awayTeam": {
-        "id": 325,
-        "name": "Portsmouth FC",
-        "crest": "https://crests.football-data.org/325.png"
-      },
-      "score": {
-        "winner": null,
-        "fullTime": {
-          "home": null,
-          "away": null
-        },
-        "halfTime": {
-          "home": null,
-          "away": null
-        }
-      }
-    },
-    {
-      "id": 562040,
-      "utcDate": "2026-12-29T19:45:00Z",
-      "status": "SCHEDULED",
-      "matchday": 24,
-      "competition": {
-        "name": "Championship",
-        "code": "ELC",
-        "area": null
-      },
-      "homeTeam": {
-        "id": 346,
-        "name": "Watford FC",
-        "crest": "https://crests.football-data.org/346.png"
-      },
-      "awayTeam": {
-        "id": 76,
-        "name": "Wolverhampton Wanderers FC",
-        "crest": "https://crests.football-data.org/76.png"
-      },
-      "score": {
-        "winner": null,
-        "fullTime": {
-          "home": null,
-          "away": null
-        },
-        "halfTime": {
-          "home": null,
-          "away": null
-        }
-      }
-    },
-    {
-      "id": 562046,
-      "utcDate": "2026-12-29T19:45:00Z",
-      "status": "SCHEDULED",
-      "matchday": 24,
-      "competition": {
-        "name": "Championship",
-        "code": "ELC",
-        "area": null
-      },
-      "homeTeam": {
-        "id": 343,
-        "name": "Middlesbrough FC",
-        "crest": "https://crests.football-data.org/343.png"
-      },
-      "awayTeam": {
-        "id": 60,
-        "name": "Bolton Wanderers FC",
-        "crest": "https://crests.football-data.org/60.png"
+        "id": 397,
+        "name": "Brighton & Hove Albion FC",
+        "crest": "https://crests.football-data.org/397.png"
       },
       "score": {
         "winner": null,
@@ -1320,6 +1160,166 @@
       }
     },
     {
+      "id": 562040,
+      "utcDate": "2026-12-29T19:45:00Z",
+      "status": "SCHEDULED",
+      "matchday": 24,
+      "competition": {
+        "name": "Championship",
+        "code": "ELC",
+        "area": null
+      },
+      "homeTeam": {
+        "id": 346,
+        "name": "Watford FC",
+        "crest": "https://crests.football-data.org/346.png"
+      },
+      "awayTeam": {
+        "id": 76,
+        "name": "Wolverhampton Wanderers FC",
+        "crest": "https://crests.football-data.org/76.png"
+      },
+      "score": {
+        "winner": null,
+        "fullTime": {
+          "home": null,
+          "away": null
+        },
+        "halfTime": {
+          "home": null,
+          "away": null
+        }
+      }
+    },
+    {
+      "id": 562046,
+      "utcDate": "2026-12-29T19:45:00Z",
+      "status": "SCHEDULED",
+      "matchday": 24,
+      "competition": {
+        "name": "Championship",
+        "code": "ELC",
+        "area": null
+      },
+      "homeTeam": {
+        "id": 343,
+        "name": "Middlesbrough FC",
+        "crest": "https://crests.football-data.org/343.png"
+      },
+      "awayTeam": {
+        "id": 60,
+        "name": "Bolton Wanderers FC",
+        "crest": "https://crests.football-data.org/60.png"
+      },
+      "score": {
+        "winner": null,
+        "fullTime": {
+          "home": null,
+          "away": null
+        },
+        "halfTime": {
+          "home": null,
+          "away": null
+        }
+      }
+    },
+    {
+      "id": 562042,
+      "utcDate": "2026-12-29T19:45:00Z",
+      "status": "SCHEDULED",
+      "matchday": 24,
+      "competition": {
+        "name": "Championship",
+        "code": "ELC",
+        "area": null
+      },
+      "homeTeam": {
+        "id": 68,
+        "name": "Norwich City FC",
+        "crest": "https://crests.football-data.org/68.png"
+      },
+      "awayTeam": {
+        "id": 348,
+        "name": "Charlton Athletic FC",
+        "crest": "https://crests.football-data.org/348.png"
+      },
+      "score": {
+        "winner": null,
+        "fullTime": {
+          "home": null,
+          "away": null
+        },
+        "halfTime": {
+          "home": null,
+          "away": null
+        }
+      }
+    },
+    {
+      "id": 562038,
+      "utcDate": "2026-12-29T19:45:00Z",
+      "status": "SCHEDULED",
+      "matchday": 24,
+      "competition": {
+        "name": "Championship",
+        "code": "ELC",
+        "area": null
+      },
+      "homeTeam": {
+        "id": 342,
+        "name": "Derby County FC",
+        "crest": "https://crests.football-data.org/342.png"
+      },
+      "awayTeam": {
+        "id": 356,
+        "name": "Sheffield United FC",
+        "crest": "https://crests.football-data.org/356.png"
+      },
+      "score": {
+        "winner": null,
+        "fullTime": {
+          "home": null,
+          "away": null
+        },
+        "halfTime": {
+          "home": null,
+          "away": null
+        }
+      }
+    },
+    {
+      "id": 562048,
+      "utcDate": "2026-12-29T19:45:00Z",
+      "status": "SCHEDULED",
+      "matchday": 24,
+      "competition": {
+        "name": "Championship",
+        "code": "ELC",
+        "area": null
+      },
+      "homeTeam": {
+        "id": 384,
+        "name": "Millwall FC",
+        "crest": "https://crests.football-data.org/384.png"
+      },
+      "awayTeam": {
+        "id": 325,
+        "name": "Portsmouth FC",
+        "crest": "https://crests.football-data.org/325.png"
+      },
+      "score": {
+        "winner": null,
+        "fullTime": {
+          "home": null,
+          "away": null
+        },
+        "halfTime": {
+          "home": null,
+          "away": null
+        }
+      }
+    },
+    {
       "id": 562045,
       "utcDate": "2026-12-29T20:00:00Z",
       "status": "SCHEDULED",
@@ -1352,38 +1352,6 @@
       }
     },
     {
-      "id": 560720,
-      "utcDate": "2026-12-29T20:15:00Z",
-      "status": "TIMED",
-      "matchday": 18,
-      "competition": {
-        "name": "Premier League",
-        "code": "PL",
-        "area": null
-      },
-      "homeTeam": {
-        "id": 62,
-        "name": "Everton FC",
-        "crest": "https://crests.football-data.org/62.png"
-      },
-      "awayTeam": {
-        "id": 65,
-        "name": "Manchester City FC",
-        "crest": "https://crests.football-data.org/65.png"
-      },
-      "score": {
-        "winner": null,
-        "fullTime": {
-          "home": null,
-          "away": null
-        },
-        "halfTime": {
-          "home": null,
-          "away": null
-        }
-      }
-    },
-    {
       "id": 562041,
       "utcDate": "2026-12-29T20:15:00Z",
       "status": "SCHEDULED",
@@ -1402,6 +1370,38 @@
         "id": 563,
         "name": "West Ham United FC",
         "crest": "https://crests.football-data.org/563.png"
+      },
+      "score": {
+        "winner": null,
+        "fullTime": {
+          "home": null,
+          "away": null
+        },
+        "halfTime": {
+          "home": null,
+          "away": null
+        }
+      }
+    },
+    {
+      "id": 560720,
+      "utcDate": "2026-12-29T20:15:00Z",
+      "status": "TIMED",
+      "matchday": 18,
+      "competition": {
+        "name": "Premier League",
+        "code": "PL",
+        "area": null
+      },
+      "homeTeam": {
+        "id": 62,
+        "name": "Everton FC",
+        "crest": "https://crests.football-data.org/62.png"
+      },
+      "awayTeam": {
+        "id": 65,
+        "name": "Manchester City FC",
+        "crest": "https://crests.football-data.org/65.png"
       },
       "score": {
         "winner": null,
