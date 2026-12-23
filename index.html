@@ -30,5 +30,5 @@
 </div><script src="./scripts/app.js"></script><script>
 document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x===button));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id==="view-"+button.dataset.view));}));
 document.querySelectorAll("[data-open-view]").forEach(button=>button.addEventListener("click",()=>document.querySelector('[data-view="'+button.dataset.openView+'"]').click()));
-fetch("./data/fixtures.json?ts="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}).then(data=>window.TotoAnalytics.init(document,data)).catch(()=>{const s=document.getElementById("system-status");s.textContent="● ДАННЫЕ НЕДОСТУПНЫ";s.dataset.freshness="unavailable";document.getElementById("matches").innerHTML='<div class="note">Не удалось загрузить матчи. Проверьте GitHub Actions и повторите синхронизацию.</div>';});
+fetch("./data/fixtures.json?ts="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}).then(data=>window.TotoAnalytics.init(document,data)).catch(()=>window.TotoAnalytics.showDataError(document));
 </script></body></html>
