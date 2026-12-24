@@ -129,7 +129,8 @@ def score_binary_predictions(rows, probability_key, outcome_key):
 
 def score_predictions(rows, probability_key):
     if not rows:
-        return {"matches": 0, "accuracy": None, "brier": None, "log_loss": None}
+        return {"matches": 0, "accuracy": None, "brier": None, "log_loss": None,
+                "calibration": multiclass_calibration([], probability_key)}
     correct = 0
     brier_total = 0.0
     log_loss_total = 0.0
