@@ -53,6 +53,8 @@ def load_matches(paths):
                 "competition": match["competition"]["code"],
                 "season": archive.get("seasonStartYear"),
                 "outcome": "H" if home > away else "A" if home < away else "D",
+                "btts": home > 0 and away > 0,
+                "over_2_5": home + away >= 3,
             })
     if not matches:
         raise ValueError("no finished matches with valid full-time scores were found")
@@ -63,6 +65,66 @@ def expanding_prior(counts, alpha=1.0):
     total = sum(counts.values())
     denominator = total + alpha * len(OUTCOMES)
     return {key: (counts[key] + alpha) / denominator for key in OUTCOMES}
+
+
+def calibration_summary(observations, bins=10):
+    """One-vs-rest reliability bins and expected calibration error."""
+    grouped = [[] for _ in range(bins)]
+    for probability, observed in observations:
+        index = min(int(probability * bins), bins - 1)
+        grouped[index].append((probability, float(observed)))
+    total = len(observations)
+    result = []
+    ece = 0.0
+    for index, values in enumerate(grouped):
+        if not values:
+            continue
+        count = len(values)
+        mean_probability = sum(item[0] for item in values) / count
+        observed_frequency = sum(item[1] for item in values) / count
+        ece += count / total * abs(mean_probability - observed_frequency)
+        result.append({
+            "bin": index,
+            "count": count,
+            "mean_predicted_probability": mean_probability,
+            "observed_frequency": observed_frequency,
+        })
+    return {"expected_calibration_error": ece if total else None, "bins": result}
+
+
+def multiclass_calibration(rows, probability_key):
+    return {
+        outcome: calibration_summary([
+            (row[probability_key][outcome], row["actual"] == outcome) for row in rows
+        ])
+        for outcome in OUTCOMES
+    }
+
+
+def score_binary_predictions(rows, probability_key, outcome_key):
+    if not rows:
+        return {"matches": 0, "accuracy": None, "brier": None, "log_loss": None,
+                "calibration": calibration_summary([])}
+    correct = 0
+    brier_total = 0.0
+    log_loss_total = 0.0
+    observations = []
+    for row in rows:
+        probability = row[probability_key]
+        actual = bool(row[outcome_key])
+        correct += (probability >= 0.5) == actual
+        brier_total += (probability - float(actual)) ** 2
+        clipped = min(max(probability, 1e-15), 1 - 1e-15)
+        log_loss_total -= math.log(clipped if actual else 1 - clipped)
+        observations.append((probability, actual))
+    count = len(rows)
+    return {
+        "matches": count,
+        "accuracy": correct / count,
+        "brier": brier_total / count,
+        "log_loss": log_loss_total / count,
+        "calibration": calibration_summary(observations),
+    }
 
 
 def score_predictions(rows, probability_key):
@@ -84,12 +146,14 @@ def score_predictions(rows, probability_key):
         "accuracy": correct / count,
         "brier": brier_total / count,
         "log_loss": log_loss_total / count,
+        "calibration": multiclass_calibration(rows, probability_key),
     }
 
 
 def evaluate(matches, alpha=1.0):
     """Return one prediction per match, with no same-time or future leakage."""
     history = Counter()
+    binary_history = {"btts": Counter(), "over_2_5": Counter()}
     predictions = []
     index = 0
     while index < len(matches):
@@ -98,6 +162,10 @@ def evaluate(matches, alpha=1.0):
         while end < len(matches) and matches[end]["kickoff"] == kickoff:
             end += 1
         prior = expanding_prior(history, alpha)
+        binary_priors = {
+            market: (counts[True] + alpha) / (sum(counts.values()) + 2 * alpha)
+            for market, counts in binary_history.items()
+        }
         for match in matches[index:end]:
             predictions.append({
                 "match_id": match["id"],
@@ -107,10 +175,18 @@ def evaluate(matches, alpha=1.0):
                 "actual": match["outcome"],
                 "prior_1x2": dict(prior),
                 "uniform_1x2": dict(UNIFORM),
+                "btts": match["btts"],
+                "over_2_5": match["over_2_5"],
+                "prior_btts": binary_priors["btts"],
+                "uniform_btts": 0.5,
+                "prior_over_2_5": binary_priors["over_2_5"],
+                "uniform_over_2_5": 0.5,
                 "history_matches": sum(history.values()),
             })
         for match in matches[index:end]:
             history[match["outcome"]] += 1
+            binary_history["btts"][match["btts"]] += 1
+            binary_history["over_2_5"][match["over_2_5"]] += 1
         index = end
     return predictions
 
@@ -119,7 +195,7 @@ def build_report(matches, predictions, alpha=1.0):
     return {
         "schemaVersion": 1,
         "evaluation": "expanding_chronological_walk_forward",
-        "target": "1X2",
+        "target_markets": ["1X2", "BTTS", "over_2_5"],
         "training_policy": (
             "Only FINISHED matches with kickoff strictly earlier than the evaluated "
             "kickoff are used; simultaneous kickoffs are evaluated as one batch."
@@ -130,8 +206,18 @@ def build_report(matches, predictions, alpha=1.0):
         "date_from": matches[0]["kickoff"].isoformat(),
         "date_to": matches[-1]["kickoff"].isoformat(),
         "metrics": {
-            "expanding_prior": score_predictions(predictions, "prior_1x2"),
-            "uniform": score_predictions(predictions, "uniform_1x2"),
+            "expanding_prior_1x2": score_predictions(predictions, "prior_1x2"),
+            "uniform_1x2": score_predictions(predictions, "uniform_1x2"),
+            "binary_markets": {
+                "btts": {
+                    "expanding_prior": score_binary_predictions(predictions, "prior_btts", "btts"),
+                    "uniform": score_binary_predictions(predictions, "uniform_btts", "btts"),
+                },
+                "over_2_5": {
+                    "expanding_prior": score_binary_predictions(predictions, "prior_over_2_5", "over_2_5"),
+                    "uniform": score_binary_predictions(predictions, "uniform_over_2_5", "over_2_5"),
+                },
+            },
         },
         "predictions": predictions,
     }
