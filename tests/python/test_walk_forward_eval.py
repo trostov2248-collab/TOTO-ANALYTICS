@@ -58,7 +58,7 @@ class WalkForwardTests(unittest.TestCase):
 
     def test_duplicate_ids_across_archives_are_rejected(self):
         archive = {
-            "schemaVersion": 1, "provider": "football-data.org",
+            "schemaVersion": 1, "provider": "football-data.org", "providerUrl": "https://www.football-data.org/",
             "updatedAt": "2026-12-01T00:00:00Z", "dateFrom": "2022-08-01",
             "dateTo": "2022-08-01", "count": 1,
             "matches": [{
