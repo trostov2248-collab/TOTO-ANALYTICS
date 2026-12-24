@@ -1,0 +1,81 @@
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from datetime import datetime, timezone
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+from walk_forward_eval import evaluate, load_matches, score_predictions
+
+
+def match(match_id, kickoff, home, away):
+    return {
+        "id": match_id,
+        "kickoff": datetime.fromisoformat(kickoff.replace("Z", "+00:00")),
+        "competition": "PL",
+        "season": 2022,
+        "outcome": "H" if home > away else "A" if home < away else "D",
+    }
+
+
+class WalkForwardTests(unittest.TestCase):
+    def test_first_prediction_uses_smoothed_prior_not_current_result(self):
+        rows = [match("1", "2022-08-01T12:00:00Z", 3, 0)]
+        result = evaluate(rows)
+        self.assertEqual(result[0]["history_matches"], 0)
+        self.assertEqual(result[0]["prior_1x2"], {"H": 1 / 3, "D": 1 / 3, "A": 1 / 3})
+
+    def test_simultaneous_matches_share_prior_and_do_not_leak_into_each_other(self):
+        rows = [
+            match("1", "2022-08-01T12:00:00Z", 3, 0),
+            match("2", "2022-08-01T12:00:00Z", 0, 2),
+            match("3", "2022-08-02T12:00:00Z", 1, 1),
+        ]
+        result = evaluate(rows)
+        self.assertEqual(result[0]["prior_1x2"], result[1]["prior_1x2"])
+        self.assertEqual(result[0]["history_matches"], 0)
+        self.assertEqual(result[1]["history_matches"], 0)
+        self.assertEqual(result[2]["history_matches"], 2)
+        self.assertAlmostEqual(result[2]["prior_1x2"]["H"], 2 / 5)
+        self.assertAlmostEqual(result[2]["prior_1x2"]["A"], 2 / 5)
+        self.assertAlmostEqual(result[2]["prior_1x2"]["D"], 1 / 5)
+
+    def test_future_outcome_cannot_change_earlier_prediction(self):
+        prefix = [match("1", "2022-08-01T12:00:00Z", 2, 0)]
+        extended = prefix + [match("2", "2022-08-03T12:00:00Z", 0, 4)]
+        self.assertEqual(evaluate(prefix)[0]["prior_1x2"], evaluate(extended)[0]["prior_1x2"])
+
+    def test_metrics_compare_to_uniform_baseline(self):
+        rows = [
+            {"actual": "H", "prior_1x2": {"H": .8, "D": .1, "A": .1},
+             "uniform_1x2": {"H": 1/3, "D": 1/3, "A": 1/3}},
+        ]
+        self.assertEqual(score_predictions(rows, "prior_1x2")["accuracy"], 1.0)
+        self.assertLess(score_predictions(rows, "prior_1x2")["log_loss"],
+                        score_predictions(rows, "uniform_1x2")["log_loss"])
+
+    def test_duplicate_ids_across_archives_are_rejected(self):
+        archive = {
+            "schemaVersion": 1, "provider": "football-data.org", "providerUrl": "https://www.football-data.org/",
+            "updatedAt": "2026-12-01T00:00:00Z", "dateFrom": "2022-08-01",
+            "dateTo": "2022-08-01", "count": 1,
+            "matches": [{
+                "id": 1, "utcDate": "2022-08-01T12:00:00Z", "status": "FINISHED",
+                "competition": {"name": "Premier League", "code": "PL"},
+                "homeTeam": {"id": 10, "name": "Home"},
+                "awayTeam": {"id": 20, "name": "Away"},
+                "score": {"fullTime": {"home": 1, "away": 0}},
+            }],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            first, second = Path(tmp) / "one.json", Path(tmp) / "two.json"
+            first.write_text(json.dumps(archive), encoding="utf-8")
+            second.write_text(json.dumps(archive), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "duplicate match id"):
+                load_matches([first, second])
+
+
+if __name__ == "__main__":
+    unittest.main()
