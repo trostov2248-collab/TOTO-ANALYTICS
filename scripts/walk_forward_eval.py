@@ -192,6 +192,37 @@ def evaluate(matches, alpha=1.0):
     return predictions
 
 
+def stratified_metrics(predictions):
+    """Score each competition-season independently to expose pooled-metric masking."""
+    groups = {}
+    for row in predictions:
+        key = (row["competition"], row["season"])
+        groups.setdefault(key, []).append(row)
+    report = {}
+    for (competition, season), rows in sorted(
+        groups.items(), key=lambda item: (item[0][0], str(item[0][1]))
+    ):
+        key = f"{competition}:{season if season is not None else 'unknown'}"
+        report[key] = {
+            "competition": competition,
+            "season": season,
+            "matches": len(rows),
+            "metrics": {
+                "expanding_prior_1x2": score_predictions(rows, "prior_1x2"),
+                "uniform_1x2": score_predictions(rows, "uniform_1x2"),
+                "btts": {
+                    "expanding_prior": score_binary_predictions(rows, "prior_btts", "btts"),
+                    "uniform": score_binary_predictions(rows, "uniform_btts", "btts"),
+                },
+                "over_2_5": {
+                    "expanding_prior": score_binary_predictions(rows, "prior_over_2_5", "over_2_5"),
+                    "uniform": score_binary_predictions(rows, "uniform_over_2_5", "over_2_5"),
+                },
+            },
+        }
+    return report
+
+
 def build_report(matches, predictions, alpha=1.0):
     return {
         "schemaVersion": 1,
@@ -206,6 +237,7 @@ def build_report(matches, predictions, alpha=1.0):
         "matches_evaluated": len(predictions),
         "date_from": matches[0]["kickoff"].isoformat(),
         "date_to": matches[-1]["kickoff"].isoformat(),
+        "stratified_metrics": stratified_metrics(predictions),
         "metrics": {
             "expanding_prior_1x2": score_predictions(predictions, "prior_1x2"),
             "uniform_1x2": score_predictions(predictions, "uniform_1x2"),
