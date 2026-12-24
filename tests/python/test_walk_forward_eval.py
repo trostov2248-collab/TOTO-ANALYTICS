@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from walk_forward_eval import evaluate, load_matches, score_predictions
+from walk_forward_eval import evaluate, load_matches, score_predictions, score_binary_predictions, calibration_summary
 
 
 def match(match_id, kickoff, home, away):
@@ -17,6 +17,8 @@ def match(match_id, kickoff, home, away):
         "competition": "PL",
         "season": 2022,
         "outcome": "H" if home > away else "A" if home < away else "D",
+        "btts": home > 0 and away > 0,
+        "over_2_5": home + away >= 3,
     }
 
 
@@ -55,6 +57,35 @@ class WalkForwardTests(unittest.TestCase):
         self.assertEqual(score_predictions(rows, "prior_1x2")["accuracy"], 1.0)
         self.assertLess(score_predictions(rows, "prior_1x2")["log_loss"],
                         score_predictions(rows, "uniform_1x2")["log_loss"])
+
+    def test_binary_markets_use_only_strictly_earlier_matches(self):
+        rows = [
+            match("1", "2022-08-01T12:00:00Z", 2, 1),
+            match("2", "2022-08-01T12:00:00Z", 0, 0),
+            match("3", "2022-08-02T12:00:00Z", 1, 0),
+        ]
+        result = evaluate(rows)
+        self.assertEqual(result[0]["prior_btts"], 0.5)
+        self.assertEqual(result[1]["prior_btts"], 0.5)
+        self.assertEqual(result[0]["prior_over_2_5"], 0.5)
+        self.assertEqual(result[2]["history_matches"], 2)
+        self.assertAlmostEqual(result[2]["prior_btts"], 2 / 4)
+        self.assertAlmostEqual(result[2]["prior_over_2_5"], 2 / 4)
+
+    def test_binary_metrics_include_reliability_bins(self):
+        rows = [
+            {"btts": True, "prior_btts": 0.8},
+            {"btts": False, "prior_btts": 0.2},
+        ]
+        metrics = score_binary_predictions(rows, "prior_btts", "btts")
+        self.assertEqual(metrics["accuracy"], 1.0)
+        self.assertEqual(len(metrics["calibration"]["bins"]), 2)
+        self.assertAlmostEqual(metrics["calibration"]["expected_calibration_error"], 0.2)
+
+    def test_empty_calibration_is_reported_as_unavailable(self):
+        result = calibration_summary([])
+        self.assertIsNone(result["expected_calibration_error"])
+        self.assertEqual(result["bins"], [])
 
     def test_duplicate_ids_across_archives_are_rejected(self):
         archive = {
