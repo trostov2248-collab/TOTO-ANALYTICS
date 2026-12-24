@@ -1,14 +1,13 @@
 # Multi-season walk-forward evaluation
 
-The first evaluation runner establishes a conservative, reproducible 1X2 baseline.
-It reads one or more validated historical season archives and writes a private
-local JSON report; it does not change the public fixtures feed, website, or
-forecast behaviour.
+The evaluation runner reads one or more validated historical season archives
+and writes a local JSON report. It does not change the public fixtures feed,
+website, or forecast behaviour.
 
 ## Run
 
 ```bash
-python scripts/walk_forward_eval.py data/history/PL-2022.json data/history/PL-2023.json data/history/PL-2024.json --output reports/walk-forward-1x2.json
+python scripts/walk_forward_eval.py data/history/PL-2022.json data/history/PL-2023.json data/history/PL-2024.json --output reports/walk-forward.json
 ```
 
 Pass archives from different competitions/seasons as separate arguments. The
@@ -23,19 +22,29 @@ full-time scores.
 - Only completed matches with a strictly earlier kickoff contribute to the
   expanding prior. Outcomes from the current timestamp and all future matches
   are excluded.
-- The initial prior is uniform through Laplace smoothing.
 - The report records each prediction's prior-history count for auditability.
 
-## Baselines and metrics
+## Markets, baselines, and metrics
 
-The expanding prior predicts the historical global home/draw/away outcome
-frequencies with Laplace smoothing (alpha defaults to 1). It is compared with
-a constant uniform 1/3–1/3–1/3 baseline. Both report accuracy, multiclass
-Brier score (mean sum of three squared probability errors; range 0–2), and
-log loss. Lower Brier/log loss are better; higher accuracy is better.
+The runner evaluates 1X2, BTTS (both teams to score), and Over 2.5 goals.
+For 1X2 it compares an expanding global home/draw/away frequency prior with a
+constant uniform 1/3–1/3–1/3 baseline. For BTTS and Over 2.5 it compares
+Laplace-smoothed expanding event frequencies with a constant 0.5 baseline.
+All expanding priors use only matches with strictly earlier kickoffs.
 
-This is a deliberately simple reference baseline, not a production model.
-It does not yet include team-strength features, bookmaker odds, calibration
-curves, BTTS/totals markets, or uncertainty intervals. Do not interpret these
-metrics as evidence of predictive edge until enough independent seasons have
-been evaluated and market baselines are added.
+Each market reports accuracy, Brier score, and log loss. It also reports
+10-bin reliability summaries and expected calibration error (ECE): 1X2
+calibration is calculated one-vs-rest for home/draw/away; binary markets use
+the predicted probability of the positive event. Lower Brier, log loss, and
+ECE are better; higher accuracy is better. Calibration bins should be treated
+as descriptive, especially when bin counts are small.
+
+The Brier score for 1X2 is the mean sum of three squared probability errors
+(range 0–2); binary Brier scores are mean squared probability errors (range
+0–1).
+
+These are reference baselines, not production models. They do not yet include
+team-strength features, bookmaker odds, margin removal, uncertainty intervals,
+or robust season-by-season significance analysis. Do not interpret them as
+evidence of predictive edge until a sufficiently broad archive has been
+collected and independently evaluated.
