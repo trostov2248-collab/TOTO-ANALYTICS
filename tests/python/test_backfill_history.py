@@ -1,7 +1,6 @@
 import json
 import sys
 import unittest
-from io import BytesIO
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -24,6 +23,7 @@ def provider_match(match_id=1, status="FINISHED"):
     return {
         "id": match_id, "utcDate": "2023-08-12T14:00:00Z", "status": status,
         "matchday": 1,
+        "competition": {"name": "Premier League", "code": "PL"},
         "homeTeam": {"id": 10, "name": "Home FC"},
         "awayTeam": {"id": 20, "name": "Away FC"},
         "score": {"winner": "HOME_TEAM", "fullTime": {"home": 2, "away": 0}},
@@ -58,6 +58,13 @@ class HistoricalBackfillTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "No matching fixtures"):
             fetch_season("secret", "PL", 2023, opener=opener)
 
+    def test_rejects_competition_mismatch_in_response(self):
+        payload = {"competition": {"name": "La Liga", "code": "PD"},
+                   "matches": [provider_match()]}
+        opener = lambda request, timeout: FakeResponse(payload)
+        with self.assertRaisesRegex(RuntimeError, "competition"):
+            fetch_season("secret", "PL", 2023, opener=opener)
+
     def test_rejects_invalid_competition_and_season(self):
         with self.assertRaises(ValueError):
             fetch_season("secret", "../PL", 2023)
@@ -71,6 +78,17 @@ class HistoricalBackfillTests(unittest.TestCase):
             save_atomically({"count": 1}, path)
             self.assertEqual(json.loads(path.read_text())["count"], 1)
             self.assertFalse(path.with_suffix(".json.tmp").exists())
+
+    def test_existing_archive_is_preserved_unless_force_is_explicit(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "archive.json"
+            path.write_text('{"trusted": true}\n', encoding="utf-8")
+            with self.assertRaisesRegex(FileExistsError, "--force"):
+                save_atomically({"trusted": False}, path)
+            self.assertEqual(json.loads(path.read_text())["trusted"], True)
+            save_atomically({"trusted": False}, path, overwrite=True)
+            self.assertEqual(json.loads(path.read_text())["trusted"], False)
 
 
 if __name__ == "__main__":
