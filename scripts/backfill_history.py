@@ -122,12 +122,12 @@ def save_atomically(data, output, overwrite=False):
     temporary = output.with_suffix(output.suffix + ".tmp")
     try:
         temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        # Re-check immediately before replacement to avoid clobbering a file created meanwhile.
-        if output.exists() and not overwrite:
-            raise FileExistsError(
-                f"Archive appeared while writing: {output}. Review it before replacing."
-            )
-        temporary.replace(output)
+        if overwrite:
+            temporary.replace(output)
+        else:
+            # Hard-link creation is atomic and fails if output already exists (no check/replace race).
+            os.link(temporary, output)
+            temporary.unlink()
     finally:
         if temporary.exists():
             temporary.unlink()
