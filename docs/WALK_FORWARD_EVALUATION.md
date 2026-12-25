@@ -43,6 +43,15 @@ The Brier score for 1X2 is the mean sum of three squared probability errors
 (range 0–2); binary Brier scores are mean squared probability errors (range
 0–1).
 
+The report also includes `stratified_metrics`, keyed by competition and
+season (for example, `PL:2022`). Each group reports its own sample count and
+the same 1X2, BTTS, and Over 2.5 metrics against the corresponding simple
+baseline. These are diagnostic slices: the expanding priors still use all
+strictly earlier matches in the supplied archives, so the slice measures
+performance within a competition-season without pretending that training was
+restricted to that slice. Always inspect sample counts before comparing
+groups; small seasons can produce unstable scores.
+
 These are reference baselines, not production models. They do not yet include
 team-strength features, bookmaker odds, margin removal, uncertainty intervals,
 or robust season-by-season significance analysis. Do not interpret them as

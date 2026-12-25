@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from walk_forward_eval import evaluate, load_matches, score_predictions, score_binary_predictions, calibration_summary
+from walk_forward_eval import evaluate, load_matches, score_predictions, score_binary_predictions, calibration_summary, stratified_metrics
 
 
 def match(match_id, kickoff, home, away):
@@ -86,6 +86,26 @@ class WalkForwardTests(unittest.TestCase):
         result = calibration_summary([])
         self.assertIsNone(result["expected_calibration_error"])
         self.assertEqual(result["bins"], [])
+
+    def test_stratified_metrics_keep_competitions_and_seasons_separate(self):
+        rows = [
+            {"competition": "PL", "season": 2022, "actual": "H",
+             "prior_1x2": {"H": 0.8, "D": 0.1, "A": 0.1},
+             "uniform_1x2": {"H": 1/3, "D": 1/3, "A": 1/3},
+             "btts": True, "prior_btts": 0.8, "uniform_btts": 0.5,
+             "over_2_5": True, "prior_over_2_5": 0.8, "uniform_over_2_5": 0.5},
+            {"competition": "PD", "season": 2022, "actual": "A",
+             "prior_1x2": {"H": 0.1, "D": 0.1, "A": 0.8},
+             "uniform_1x2": {"H": 1/3, "D": 1/3, "A": 1/3},
+             "btts": False, "prior_btts": 0.2, "uniform_btts": 0.5,
+             "over_2_5": False, "prior_over_2_5": 0.2, "uniform_over_2_5": 0.5},
+        ]
+        result = stratified_metrics(rows)
+        self.assertEqual(set(result), {"PD:2022", "PL:2022"})
+        self.assertEqual(result["PL:2022"]["matches"], 1)
+        self.assertEqual(result["PD:2022"]["matches"], 1)
+        self.assertEqual(result["PL:2022"]["metrics"]["expanding_prior_1x2"]["accuracy"], 1.0)
+        self.assertEqual(result["PD:2022"]["metrics"]["btts"]["expanding_prior"]["accuracy"], 1.0)
 
     def test_duplicate_ids_across_archives_are_rejected(self):
         archive = {
