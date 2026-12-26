@@ -69,6 +69,11 @@ def fetch_season(token, competition_code, season, opener=urlopen, include_non_fi
     if not isinstance(payload, dict) or not isinstance(payload.get("matches"), list):
         raise RuntimeError("football-data.org response does not contain a matches array")
     competition = payload.get("competition") or {"code": competition_code, "name": competition_code}
+    returned_code = competition.get("code")
+    if returned_code and returned_code.upper() != competition_code.upper():
+        raise RuntimeError(
+            f"Provider returned competition {returned_code!r} for requested {competition_code!r}"
+        )
     raw_matches = payload["matches"]
     if not include_non_finished:
         raw_matches = [match for match in raw_matches if match.get("status") == "FINISHED"]
@@ -78,6 +83,16 @@ def fetch_season(token, competition_code, season, opener=urlopen, include_non_fi
         raise RuntimeError(
             "No matching fixtures returned. Check competition/season access and provider coverage; "
             "an empty response is not written as an archive."
+        )
+    mismatched = [
+        match for match in matches
+        if (match.get("competition") or {}).get("code")
+        and match["competition"]["code"].upper() != competition_code.upper()
+    ]
+    if mismatched:
+        raise RuntimeError(
+            f"Provider returned {len(mismatched)} match(es) outside requested competition "
+            f"{competition_code!r}; archive was rejected"
         )
     dates = [match["utcDate"][:10] for match in matches]
     result = {
@@ -96,12 +111,26 @@ def fetch_season(token, competition_code, season, opener=urlopen, include_non_fi
     return result
 
 
-def save_atomically(data, output):
+def save_atomically(data, output, overwrite=False):
+    """Write a complete archive atomically; refuse to replace an existing file by default."""
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
+    if output.exists() and not overwrite:
+        raise FileExistsError(
+            f"Archive already exists: {output}. Review it first or pass --force to replace it."
+        )
     temporary = output.with_suffix(output.suffix + ".tmp")
-    temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    temporary.replace(output)
+    try:
+        temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        if overwrite:
+            temporary.replace(output)
+        else:
+            # Hard-link creation is atomic and fails if output already exists (no check/replace race).
+            os.link(temporary, output)
+            temporary.unlink()
+    finally:
+        if temporary.exists():
+            temporary.unlink()
 
 
 def main(argv=None):
@@ -111,12 +140,14 @@ def main(argv=None):
     parser.add_argument("--output", help="output JSON path (default: data/history/CODE-SEASON.json)")
     parser.add_argument("--include-non-finished", action="store_true",
                         help="include scheduled/postponed matches; default stores FINISHED only")
+    parser.add_argument("--force", action="store_true",
+                        help="replace an existing archive after reviewing its contents")
     args = parser.parse_args(argv)
     output = args.output or str(ROOT / "data" / "history" / f"{args.competition.upper()}-{args.season}.json")
     try:
         archive = fetch_season(os.environ.get("FOOTBALL_DATA_TOKEN", ""), args.competition.upper(),
                                args.season, include_non_finished=args.include_non_finished)
-        save_atomically(archive, output)
+        save_atomically(archive, output, overwrite=args.force)
     except Exception as exc:
         print(f"HISTORICAL BACKFILL FAILED: {exc}", file=sys.stderr)
         return 1
