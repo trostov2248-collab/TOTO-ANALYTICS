@@ -7,7 +7,9 @@ python scripts/audit_history.py --directory data/history
 python scripts/audit_history.py --directory data/history --output reports/history-coverage.json
 ```
 
-The audit scans only top-level `*.json` files in the chosen directory. Each candidate is passed through the same fixture/schema validator used by the collector. The report lists valid competition-season files, match counts and date bounds, invalid files, and match IDs repeated across different archives.
+The audit scans only top-level `*.json` files in the chosen directory. Each candidate is passed through the same fixture/schema validator used by the collector. It reports competition-season coverage, match counts and date bounds, invalid files, and match IDs repeated across different archives.
+
+In addition to schema checks, every match must carry the competition code declared by its archive, and each kickoff date must fall within the archive's declared inclusive `dateFrom` / `dateTo` range. Reversed date ranges are rejected. This prevents a mixed-competition or truncated/mislabelled archive from silently appearing as valid coverage.
 
 Exit status is non-zero when any archive is invalid or a match ID appears in multiple archive files. A missing directory is reported as an empty inventory so a fresh checkout can be audited without creating archive data.
 
