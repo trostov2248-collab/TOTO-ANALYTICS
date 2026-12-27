@@ -38,9 +38,7 @@ class AuditHistoryTests(unittest.TestCase):
             first.write_text(json.dumps(archive(1, "PL", 2023)), encoding="utf-8")
             second.write_text(json.dumps(archive(2, "PD", 2022)), encoding="utf-8")
             before = first.read_bytes(), second.read_bytes()
-
             report = audit_archives(root)
-
             self.assertEqual(report["filesScanned"], 2)
             self.assertEqual(report["validFiles"], 2)
             self.assertEqual(
@@ -54,9 +52,7 @@ class AuditHistoryTests(unittest.TestCase):
             root = Path(tmp)
             (root / "PL-2023.json").write_text(json.dumps(archive(7, "PL", 2023)), encoding="utf-8")
             (root / "PD-2023.json").write_text(json.dumps(archive(7, "PD", 2023)), encoding="utf-8")
-
             report = audit_archives(root)
-
             self.assertEqual(report["crossArchiveDuplicateIds"], [
                 {"matchId": "7", "files": ["PD-2023.json", "PL-2023.json"]}
             ])
@@ -65,12 +61,40 @@ class AuditHistoryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "broken.json").write_text("{not json", encoding="utf-8")
-
             report = audit_archives(root)
-
             self.assertEqual(report["validFiles"], 0)
             self.assertEqual(report["seasons"], [])
             self.assertEqual(report["invalidFiles"][0]["file"], "broken.json")
+
+    def test_rejects_mixed_competition_codes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data = archive(9, "PL", 2023)
+            data["matches"][0]["competition"]["code"] = "PD"
+            (root / "mixed.json").write_text(json.dumps(data), encoding="utf-8")
+            report = audit_archives(root)
+            self.assertEqual(report["validFiles"], 0)
+            self.assertIn("does not match archive code", report["invalidFiles"][0]["error"])
+
+    def test_rejects_matches_outside_declared_date_range(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data = archive(10, "PL", 2023)
+            data["dateFrom"] = "2023-09-01"
+            (root / "outside.json").write_text(json.dumps(data), encoding="utf-8")
+            report = audit_archives(root)
+            self.assertEqual(report["validFiles"], 0)
+            self.assertIn("outside archive range", report["invalidFiles"][0]["error"])
+
+    def test_rejects_reversed_date_range(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data = archive(11, "PL", 2023)
+            data["dateFrom"], data["dateTo"] = "2024-01-01", "2023-01-01"
+            (root / "reversed.json").write_text(json.dumps(data), encoding="utf-8")
+            report = audit_archives(root)
+            self.assertEqual(report["validFiles"], 0)
+            self.assertIn("dateFrom must not be later", report["invalidFiles"][0]["error"])
 
     def test_missing_directory_is_an_empty_audit(self):
         with tempfile.TemporaryDirectory() as tmp:
