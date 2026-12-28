@@ -4,6 +4,7 @@ import argparse
 import json
 import sys
 from collections import defaultdict
+from datetime import date
 from pathlib import Path
 
 from validate_data import validate_fixtures
@@ -34,11 +35,31 @@ def audit_archives(directory):
             archive = data.get("archive") or {}
             code = archive.get("competitionCode")
             season = archive.get("seasonStartYear")
-            if not code or not isinstance(season, int):
+            if not code or not isinstance(season, int) or isinstance(season, bool):
                 raise ValueError("archive.competitionCode and integer archive.seasonStartYear are required")
             key = (str(code).upper(), season)
             if key in groups:
                 raise ValueError(f"multiple files represent the same competition-season: {key[0]}-{season}")
+
+            date_from = date.fromisoformat(data["dateFrom"])
+            date_to = date.fromisoformat(data["dateTo"])
+            if date_from > date_to:
+                raise ValueError("dateFrom must not be later than dateTo")
+
+            for match in data["matches"]:
+                match_code = str(match["competition"]["code"]).upper()
+                if match_code != key[0]:
+                    raise ValueError(
+                        f"match {match['id']} competition code {match_code} "
+                        f"does not match archive code {key[0]}"
+                    )
+                kickoff_date = date.fromisoformat(match["utcDate"][:10])
+                if not date_from <= kickoff_date <= date_to:
+                    raise ValueError(
+                        f"match {match['id']} kickoff date {kickoff_date} "
+                        f"is outside archive range {date_from}..{date_to}"
+                    )
+
             groups[key] = {
                 "competitionCode": key[0],
                 "seasonStartYear": season,
