@@ -15,6 +15,7 @@ def audit_archives(directory):
     directory = Path(directory)
     report = {
         "directory": str(directory),
+        "directoryExists": directory.is_dir(),
         "filesScanned": 0,
         "validFiles": 0,
         "invalidFiles": [],
@@ -24,7 +25,11 @@ def audit_archives(directory):
     groups = {}
     seen_ids = defaultdict(list)
 
-    if not directory.exists():
+    if not directory.is_dir():
+        report["invalidFiles"].append({
+            "file": str(directory),
+            "error": "archive directory does not exist or is not a directory",
+        })
         return report
 
     for path in sorted(directory.glob("*.json")):
@@ -81,6 +86,11 @@ def audit_archives(directory):
         for match_id, files in sorted(seen_ids.items())
         if len(set(files)) > 1
     ]
+    if report["filesScanned"] == 0:
+        report["invalidFiles"].append({
+            "file": str(directory),
+            "error": "no top-level JSON season archives found",
+        })
     return report
 
 
