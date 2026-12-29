@@ -39,6 +39,7 @@ class AuditHistoryTests(unittest.TestCase):
             second.write_text(json.dumps(archive(2, "PD", 2022)), encoding="utf-8")
             before = first.read_bytes(), second.read_bytes()
             report = audit_archives(root)
+            self.assertTrue(report["directoryExists"])
             self.assertEqual(report["filesScanned"], 2)
             self.assertEqual(report["validFiles"], 2)
             self.assertEqual(
@@ -96,11 +97,19 @@ class AuditHistoryTests(unittest.TestCase):
             self.assertEqual(report["validFiles"], 0)
             self.assertIn("dateFrom must not be later", report["invalidFiles"][0]["error"])
 
-    def test_missing_directory_is_an_empty_audit(self):
+    def test_missing_directory_is_reported_as_invalid(self):
         with tempfile.TemporaryDirectory() as tmp:
             report = audit_archives(Path(tmp) / "missing")
+            self.assertFalse(report["directoryExists"])
             self.assertEqual(report["filesScanned"], 0)
-            self.assertEqual(report["invalidFiles"], [])
+            self.assertIn("does not exist", report["invalidFiles"][0]["error"])
+
+    def test_empty_directory_is_reported_as_invalid(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            report = audit_archives(Path(tmp))
+            self.assertTrue(report["directoryExists"])
+            self.assertEqual(report["filesScanned"], 0)
+            self.assertIn("no top-level JSON", report["invalidFiles"][0]["error"])
 
 
 if __name__ == "__main__":

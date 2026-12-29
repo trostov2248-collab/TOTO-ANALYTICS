@@ -11,6 +11,6 @@ The audit scans only top-level `*.json` files in the chosen directory. Each cand
 
 In addition to schema checks, every match must carry the competition code declared by its archive, and each kickoff date must fall within the archive's declared inclusive `dateFrom` / `dateTo` range. Reversed date ranges are rejected. This prevents a mixed-competition or truncated/mislabelled archive from silently appearing as valid coverage.
 
-Exit status is non-zero when any archive is invalid or a match ID appears in multiple archive files. A missing directory is reported as an empty inventory so a fresh checkout can be audited without creating archive data.
+Exit status is non-zero when any archive is invalid, the directory is missing or contains no top-level JSON archives, or a match ID appears in multiple archive files. The JSON report includes `directoryExists` so automation can distinguish an unavailable archive directory from a valid but empty inventory.
 
 This is a coverage inventory, not proof that the provider returned every match in a season. Compare counts and date ranges with provider coverage before evaluation; inspect postponements and season boundaries separately. The command never downloads data, changes archive files, writes to the public fixtures snapshot, or publishes reports to the website. Keep generated reports and historical archives out of public deployment unless explicitly reviewed.
