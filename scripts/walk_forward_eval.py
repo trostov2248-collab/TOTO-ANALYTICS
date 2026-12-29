@@ -19,6 +19,7 @@ from validate_data import validate_fixtures
 
 OUTCOMES = ("H", "D", "A")
 UNIFORM = {key: 1 / 3 for key in OUTCOMES}
+MIN_GROUP_MATCHES = 30
 
 
 def parse_kickoff(value):
@@ -207,6 +208,13 @@ def stratified_metrics(predictions):
             "competition": competition,
             "season": season,
             "matches": len(rows),
+            "sample_size": {
+                "minimum_matches_for_interpretation": MIN_GROUP_MATCHES,
+                "status": "meets_minimum" if len(rows) >= MIN_GROUP_MATCHES else "below_minimum",
+                "warning": None if len(rows) >= MIN_GROUP_MATCHES else (
+                    f"Only {len(rows)} matches; treat metrics as descriptive, not reliable evidence."
+                ),
+            },
             "metrics": {
                 "expanding_prior_1x2": score_predictions(rows, "prior_1x2"),
                 "uniform_1x2": score_predictions(rows, "uniform_1x2"),
