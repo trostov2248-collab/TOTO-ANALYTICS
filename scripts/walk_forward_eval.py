@@ -102,10 +102,24 @@ def multiclass_calibration(rows, probability_key):
     }
 
 
+def wilson_interval(successes, total, z=1.959963984540054):
+    """Return a two-sided 95% Wilson score interval for a binomial proportion."""
+    if total == 0:
+        return None
+    proportion = successes / total
+    z_squared = z * z
+    denominator = 1 + z_squared / total
+    center = (proportion + z_squared / (2 * total)) / denominator
+    margin = (z / denominator) * math.sqrt(
+        proportion * (1 - proportion) / total + z_squared / (4 * total * total)
+    )
+    return {"lower": max(0.0, center - margin), "upper": min(1.0, center + margin)}
+
+
 def score_binary_predictions(rows, probability_key, outcome_key):
     if not rows:
-        return {"matches": 0, "accuracy": None, "brier": None, "log_loss": None,
-                "calibration": calibration_summary([])}
+        return {"matches": 0, "accuracy": None, "accuracy_confidence_interval_95": None,
+                "brier": None, "log_loss": None, "calibration": calibration_summary([])}
     correct = 0
     brier_total = 0.0
     log_loss_total = 0.0
@@ -122,6 +136,7 @@ def score_binary_predictions(rows, probability_key, outcome_key):
     return {
         "matches": count,
         "accuracy": correct / count,
+        "accuracy_confidence_interval_95": wilson_interval(correct, count),
         "brier": brier_total / count,
         "log_loss": log_loss_total / count,
         "calibration": calibration_summary(observations),
@@ -130,7 +145,8 @@ def score_binary_predictions(rows, probability_key, outcome_key):
 
 def score_predictions(rows, probability_key):
     if not rows:
-        return {"matches": 0, "accuracy": None, "brier": None, "log_loss": None,
+        return {"matches": 0, "accuracy": None, "accuracy_confidence_interval_95": None,
+                "brier": None, "log_loss": None,
                 "calibration": multiclass_calibration([], probability_key)}
     correct = 0
     brier_total = 0.0
