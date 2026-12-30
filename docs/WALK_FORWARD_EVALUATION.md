@@ -49,8 +49,11 @@ the same 1X2, BTTS, and Over 2.5 metrics against the corresponding simple
 baseline. These are diagnostic slices: the expanding priors still use all
 strictly earlier matches in the supplied archives, so the slice measures
 performance within a competition-season without pretending that training was
-restricted to that slice. Always inspect sample counts before comparing
-groups; small seasons can produce unstable scores.
+restricted to that slice. Every group includes a `sample_size` assessment:
+fewer than 30 matches is labelled `below_minimum` with a warning that metrics
+are descriptive only; 30 or more is labelled `meets_minimum`. This is a
+reporting guardrail, not a statistical guarantee or a substitute for
+confidence intervals and independent multi-season replication.
 
 These are reference baselines, not production models. They do not yet include
 team-strength features, bookmaker odds, margin removal, uncertainty intervals,

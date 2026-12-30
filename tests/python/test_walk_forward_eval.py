@@ -104,8 +104,24 @@ class WalkForwardTests(unittest.TestCase):
         self.assertEqual(set(result), {"PD:2022", "PL:2022"})
         self.assertEqual(result["PL:2022"]["matches"], 1)
         self.assertEqual(result["PD:2022"]["matches"], 1)
+        self.assertEqual(result["PL:2022"]["sample_size"]["status"], "below_minimum")
+        self.assertIn("descriptive", result["PL:2022"]["sample_size"]["warning"])
         self.assertEqual(result["PL:2022"]["metrics"]["expanding_prior_1x2"]["accuracy"], 1.0)
         self.assertEqual(result["PD:2022"]["metrics"]["btts"]["expanding_prior"]["accuracy"], 1.0)
+
+    def test_stratified_sample_size_threshold_is_explicit(self):
+        row = {
+            "competition": "PL", "season": 2022, "actual": "H",
+            "prior_1x2": {"H": 0.8, "D": 0.1, "A": 0.1},
+            "uniform_1x2": {"H": 1/3, "D": 1/3, "A": 1/3},
+            "btts": True, "prior_btts": 0.8, "uniform_btts": 0.5,
+            "over_2_5": True, "prior_over_2_5": 0.8, "uniform_over_2_5": 0.5,
+        }
+        result = stratified_metrics([dict(row) for _ in range(30)])
+        sample_size = result["PL:2022"]["sample_size"]
+        self.assertEqual(sample_size["minimum_matches_for_interpretation"], 30)
+        self.assertEqual(sample_size["status"], "meets_minimum")
+        self.assertIsNone(sample_size["warning"])
 
     def test_duplicate_ids_across_archives_are_rejected(self):
         archive = {
