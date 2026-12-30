@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from walk_forward_eval import evaluate, load_matches, score_predictions, score_binary_predictions, calibration_summary, stratified_metrics
+from walk_forward_eval import evaluate, load_matches, score_predictions, score_binary_predictions, calibration_summary, stratified_metrics, wilson_interval
 
 
 def match(match_id, kickoff, home, away):
@@ -48,6 +48,24 @@ class WalkForwardTests(unittest.TestCase):
         prefix = [match("1", "2022-08-01T12:00:00Z", 2, 0)]
         extended = prefix + [match("2", "2022-08-03T12:00:00Z", 0, 4)]
         self.assertEqual(evaluate(prefix)[0]["prior_1x2"], evaluate(extended)[0]["prior_1x2"])
+
+    def test_wilson_interval_is_bounded_and_wider_for_small_samples(self):
+        small = wilson_interval(1, 1)
+        large = wilson_interval(100, 100)
+        self.assertGreaterEqual(small["lower"], 0.0)
+        self.assertLessEqual(small["upper"], 1.0)
+        self.assertGreater(small["upper"] - small["lower"],
+                           large["upper"] - large["lower"])
+        self.assertIsNone(wilson_interval(0, 0))
+
+    def test_accuracy_metrics_include_wilson_interval(self):
+        rows = [
+            {"actual": "H", "prior_1x2": {"H": .8, "D": .1, "A": .1}},
+            {"actual": "A", "prior_1x2": {"H": .1, "D": .1, "A": .8}},
+        ]
+        metrics = score_predictions(rows, "prior_1x2")
+        self.assertEqual(metrics["accuracy"], 1.0)
+        self.assertEqual(metrics["accuracy_confidence_interval_95"], wilson_interval(2, 2))
 
     def test_metrics_compare_to_uniform_baseline(self):
         rows = [
