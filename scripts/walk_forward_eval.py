@@ -162,6 +162,7 @@ def score_predictions(rows, probability_key):
     return {
         "matches": count,
         "accuracy": correct / count,
+        "accuracy_confidence_interval_95": wilson_interval(correct, count),
         "brier": brier_total / count,
         "log_loss": log_loss_total / count,
         "calibration": multiclass_calibration(rows, probability_key),
