@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "provider": "football-data.org",
   "providerUrl": "https://www.football-data.org/",
-  "updatedAt": "2026-12-31T01:23:31.547253+00:00",
+  "updatedAt": "2026-12-31T07:35:32.391746+00:00",
   "dateFrom": "2026-12-30",
   "dateTo": "2027-01-07",
   "count": 80,
@@ -104,38 +104,6 @@
       }
     },
     {
-      "id": 560715,
-      "utcDate": "2026-12-30T19:30:00Z",
-      "status": "FINISHED",
-      "matchday": 18,
-      "competition": {
-        "name": "Premier League",
-        "code": "PL",
-        "area": null
-      },
-      "homeTeam": {
-        "id": 67,
-        "name": "Newcastle United FC",
-        "crest": "https://crests.football-data.org/67.png"
-      },
-      "awayTeam": {
-        "id": 351,
-        "name": "Nottingham Forest FC",
-        "crest": "https://crests.football-data.org/351.png"
-      },
-      "score": {
-        "winner": "DRAW",
-        "fullTime": {
-          "home": 2,
-          "away": 2
-        },
-        "halfTime": {
-          "home": 2,
-          "away": 0
-        }
-      }
-    },
-    {
       "id": 560713,
       "utcDate": "2026-12-30T19:30:00Z",
       "status": "FINISHED",
@@ -164,6 +132,38 @@
         "halfTime": {
           "home": 1,
           "away": 2
+        }
+      }
+    },
+    {
+      "id": 560715,
+      "utcDate": "2026-12-30T19:30:00Z",
+      "status": "FINISHED",
+      "matchday": 18,
+      "competition": {
+        "name": "Premier League",
+        "code": "PL",
+        "area": null
+      },
+      "homeTeam": {
+        "id": 67,
+        "name": "Newcastle United FC",
+        "crest": "https://crests.football-data.org/67.png"
+      },
+      "awayTeam": {
+        "id": 351,
+        "name": "Nottingham Forest FC",
+        "crest": "https://crests.football-data.org/351.png"
+      },
+      "score": {
+        "winner": "DRAW",
+        "fullTime": {
+          "home": 2,
+          "away": 2
+        },
+        "halfTime": {
+          "home": 2,
+          "away": 0
         }
       }
     },
@@ -1640,38 +1640,6 @@
       }
     },
     {
-      "id": 559593,
-      "utcDate": "2027-01-03T16:15:00Z",
-      "status": "TIMED",
-      "matchday": 15,
-      "competition": {
-        "name": "Ligue 1",
-        "code": "FL1",
-        "area": null
-      },
-      "homeTeam": {
-        "id": 521,
-        "name": "Lille OSC",
-        "crest": "https://crests.football-data.org/521.png"
-      },
-      "awayTeam": {
-        "id": 576,
-        "name": "RC Strasbourg Alsace",
-        "crest": "https://crests.football-data.org/576.png"
-      },
-      "score": {
-        "winner": null,
-        "fullTime": {
-          "home": null,
-          "away": null
-        },
-        "halfTime": {
-          "home": null,
-          "away": null
-        }
-      }
-    },
-    {
       "id": 559591,
       "utcDate": "2027-01-03T16:15:00Z",
       "status": "TIMED",
@@ -1690,6 +1658,38 @@
         "id": 533,
         "name": "Le Havre AC",
         "crest": "https://crests.football-data.org/533.png"
+      },
+      "score": {
+        "winner": null,
+        "fullTime": {
+          "home": null,
+          "away": null
+        },
+        "halfTime": {
+          "home": null,
+          "away": null
+        }
+      }
+    },
+    {
+      "id": 559593,
+      "utcDate": "2027-01-03T16:15:00Z",
+      "status": "TIMED",
+      "matchday": 15,
+      "competition": {
+        "name": "Ligue 1",
+        "code": "FL1",
+        "area": null
+      },
+      "homeTeam": {
+        "id": 521,
+        "name": "Lille OSC",
+        "crest": "https://crests.football-data.org/521.png"
+      },
+      "awayTeam": {
+        "id": 576,
+        "name": "RC Strasbourg Alsace",
+        "crest": "https://crests.football-data.org/576.png"
       },
       "score": {
         "winner": null,
