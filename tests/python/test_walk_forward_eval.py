@@ -97,6 +97,7 @@ class WalkForwardTests(unittest.TestCase):
         ]
         metrics = score_binary_predictions(rows, "prior_btts", "btts")
         self.assertEqual(metrics["accuracy"], 1.0)
+        self.assertEqual(metrics["accuracy_confidence_interval_95"], wilson_interval(2, 2))
         self.assertEqual(len(metrics["calibration"]["bins"]), 2)
         self.assertAlmostEqual(metrics["calibration"]["expected_calibration_error"], 0.2)
 
