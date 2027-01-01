@@ -32,7 +32,7 @@ constant uniform 1/3–1/3–1/3 baseline. For BTTS and Over 2.5 it compares
 Laplace-smoothed expanding event frequencies with a constant 0.5 baseline.
 All expanding priors use only matches with strictly earlier kickoffs.
 
-Each market reports accuracy, Brier score, and log loss. It also reports
+Each market reports accuracy with a two-sided 95% Wilson score interval, Brier score, and log loss. The interval quantifies binomial sampling uncertainty for accuracy only; it is not an interval for probability calibration or a season-level significance test. It also reports
 10-bin reliability summaries and expected calibration error (ECE): 1X2
 calibration is calculated one-vs-rest for home/draw/away; binary markets use
 the predicted probability of the positive event. Lower Brier, log loss, and
