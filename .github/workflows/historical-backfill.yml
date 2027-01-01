@@ -1,0 +1,45 @@
+name: Export historical season archive
+on:
+  workflow_dispatch:
+    inputs:
+      competition:
+        description: football-data.org competition code (for example PL)
+        required: true
+        type: string
+      season:
+        description: Season start year (for example 2023)
+        required: true
+        type: number
+permissions:
+  contents: read
+concurrency:
+  group: historical-backfill-${{ inputs.competition }}-${{ inputs.season }}
+  cancel-in-progress: false
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Fetch and validate archive
+        env:
+          FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
+          COMPETITION: ${{ inputs.competition }}
+          SEASON: ${{ inputs.season }}
+          OUTPUT: ${{ runner.temp }}/historical-archive.json
+        run: |
+          python scripts/backfill_history.py \
+            --competition "$COMPETITION" \
+            --season "$SEASON" \
+            --output "$OUTPUT"
+      - name: Upload private run artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: historical-${{ inputs.competition }}-${{ inputs.season }}
+          path: ${{ runner.temp }}/historical-archive.json
+          if-no-files-found: error
+          retention-days: 7
